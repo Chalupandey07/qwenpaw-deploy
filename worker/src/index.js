@@ -373,6 +373,148 @@ const SW_REPORTER_RECOVERY_MS = 5 * SW_MIN; // stuck-state recovery: a report th
 const SW_LAST_VISIT_WRITE_MS = 5 * SW_MIN;  // Pages throttles last-visit writes to this
 const SW_MAX_RUN_MIN = 420;                 // max-run guard: sleep at 7h uptime, 1h before InstaBox's ~8h max run forces a ~2h cooldown
 
+// --- daily-summary watchdog (A1, 2026-11-28) -----------------------------
+// Watchdog for the existing 07:00 IST daily-summary job ONLY — NEVER create
+// a second summary job. Evaluates deterministically whether today's 07:00 IST
+// run has a recorded `cronResult` by ~07:10 IST (`DS_GRACE_MS`), persisting
+// `lastSuccessAt` / `lastFailureAt` in D1 `meta` (`watchdog:daily-summary`)
+// ONLY when a new cronResult arrives (zero extra writes on healthy ticks, zero
+// KV writes). GET /status, GET /sleepwake/state, and keepAliveTick expose the
+// live evaluation so missing runs flag automatically after ~07:10 IST.
+const DS_JOB_ID = "5db1617c-a567-43f8-9908-a431b4e4618a";
+const DS_IST_OFFSET_MS = 330 * SW_MIN;
+const DS_GRACE_MS = 10 * SW_MIN;
+const DS_META_KEY = "watchdog:daily-summary";
+
+function istDailySummaryWindow(now = Date.now()) {
+  const shifted = new Date(now + DS_IST_OFFSET_MS);
+  const y = shifted.getUTCFullYear();
+  const m = shifted.getUTCMonth();
+  const d = shifted.getUTCDate();
+  const dayIst = `${y}-${String(m + 1).padStart(2, "0")}-${String(d).padStart(2, "0")}`;
+  const expectedAt = Date.UTC(y, m, d, 7, 0, 0, 0) - DS_IST_OFFSET_MS;
+  const deadlineAt = expectedAt + DS_GRACE_MS;
+  return { dayIst, expectedAt, deadlineAt };
+}
+
+function parseEpochMs(v) {
+  if (typeof v === "number" && Number.isFinite(v)) return v < 10_000_000_000 ? Math.round(v * 1000) : v;
+  if (typeof v === "string" && v.trim()) {
+    const t = Date.parse(v);
+    if (Number.isFinite(t)) return t;
+  }
+  return null;
+}
+
+function normalizeCronResult(raw) {
+  if (!raw || typeof raw !== "object") return null;
+  const jobId = typeof raw.jobId === "string" && raw.jobId.trim() ? raw.jobId.trim().slice(0, 80) : null;
+  const name = typeof raw.name === "string" && raw.name.trim() ? raw.name.trim().slice(0, 80) : null;
+  const isDaily = !jobId
+    || jobId === DS_JOB_ID
+    || jobId === "daily-summary"
+    || (name && /daily.*summary/i.test(name));
+  if (!isDaily) return null;
+  const ranAt = parseEpochMs(raw.ranAt ?? raw.ran_at ?? raw.lastRunAt ?? raw.last_run_at);
+  const statusRaw = raw.status ?? raw.lastStatus ?? raw.last_status ?? "ok";
+  const status = typeof statusRaw === "string" ? statusRaw.trim().toLowerCase().slice(0, 24) : "ok";
+  const error = typeof raw.error === "string" && raw.error.trim() ? raw.error.trim().slice(0, 160) : null;
+  if (ranAt === null && !raw.status && !raw.lastStatus && !raw.last_status) return null;
+  return { jobId: jobId || DS_JOB_ID, ranAt, status, ...(error ? { error } : {}) };
+}
+
+function evaluateDailySummaryWatchdog({
+  now = Date.now(),
+  report = null,
+  savedWatchdog = null,
+  sleepState = null,
+  machineStatus = null,
+  reporterStale = true,
+} = {}) {
+  const { dayIst, expectedAt, deadlineAt } = istDailySummaryWindow(now);
+  const cr = normalizeCronResult(report && report.cronResult);
+  const isFail = cr && (cr.status === "failed" || cr.status === "error" || cr.status === "timeout" || cr.status === "missed");
+  const isOk = cr && !isFail && Number.isFinite(cr.ranAt);
+  let lastSuccessAt = Number.isFinite(savedWatchdog?.lastSuccessAt) ? savedWatchdog.lastSuccessAt : null;
+  if (isOk && (lastSuccessAt === null || cr.ranAt > lastSuccessAt)) lastSuccessAt = cr.ranAt;
+  let lastFailureAt = Number.isFinite(savedWatchdog?.lastFailureAt) ? savedWatchdog.lastFailureAt : null;
+  let lastFailureError = typeof savedWatchdog?.lastFailureError === "string" ? savedWatchdog.lastFailureError : null;
+  if (isFail && Number.isFinite(cr.ranAt) && (lastFailureAt === null || cr.ranAt >= lastFailureAt)) {
+    lastFailureAt = cr.ranAt;
+    lastFailureError = cr.error || null;
+  }
+  const windowStart = expectedAt - SW_MIN;
+  const okToday = lastSuccessAt !== null && lastSuccessAt >= windowStart;
+  const failedToday = !okToday && lastFailureAt !== null && lastFailureAt >= windowStart;
+
+  let status;
+  let flagged = false;
+  let reason;
+  if (okToday) {
+    status = "ok";
+    reason = "cron_result_ok";
+  } else if (failedToday) {
+    status = "failed";
+    flagged = true;
+    reason = lastFailureError ? `cron_failed:${lastFailureError}` : "cron_result_failed";
+  } else if (now < expectedAt) {
+    status = "scheduled";
+    reason = "before_0700_ist";
+  } else if (now < deadlineAt) {
+    status = "due";
+    reason = "awaiting_cron_result";
+  } else {
+    status = "missed";
+    flagged = true;
+    reason = machineStatus === "cooldown"
+      ? "no_cron_result_by_0710_ist:machine_cooldown"
+      : sleepState?.mode === "sleeping"
+        ? "no_cron_result_by_0710_ist:machine_sleeping"
+        : reporterStale
+          ? "no_cron_result_by_0710_ist:reporter_stale"
+          : "no_cron_result_by_0710_ist";
+  }
+
+  return {
+    jobId: DS_JOB_ID,
+    dayIst,
+    status,
+    flagged,
+    expectedAt,
+    deadlineAt,
+    lastSuccessAt,
+    lastFailureAt,
+    ...(lastFailureError ? { lastFailureError } : {}),
+    checkedAt: now,
+    reason,
+  };
+}
+
+async function readDailySummaryWatchdog(db) {
+  const raw = await swMetaGet(db, DS_META_KEY);
+  if (!raw) return null;
+  try {
+    const parsed = JSON.parse(raw);
+    return parsed && typeof parsed === "object" ? parsed : null;
+  } catch { return null; }
+}
+
+async function persistDailySummaryWatchdogIfChanged(db, prev, evalResult) {
+  const nextRecord = {
+    lastSuccessAt: evalResult.lastSuccessAt,
+    lastFailureAt: evalResult.lastFailureAt,
+    ...(evalResult.lastFailureError ? { lastFailureError: evalResult.lastFailureError } : {}),
+  };
+  if (nextRecord.lastSuccessAt === null && nextRecord.lastFailureAt === null) return false;
+  if (prev
+    && prev.lastSuccessAt === nextRecord.lastSuccessAt
+    && prev.lastFailureAt === nextRecord.lastFailureAt
+    && (prev.lastFailureError || null) === (nextRecord.lastFailureError || null)) {
+    return false;
+  }
+  return swMetaPut(db, DS_META_KEY, JSON.stringify(nextRecord));
+}
+
 // --- cron next-run (no libraries; Asia/Kolkata has no DST, but this
 // never assumes a constant offset — it asks Intl for local fields at
 // each candidate UTC minute, so it stays correct on DST zones too).
@@ -943,6 +1085,20 @@ async function keepAliveTick(env, source) {
     console.log(`[keepalive:${source}] recovered stuck sleeping state via fresh reporter (uptimeMin=${uptimeMin})`);
   }
 
+  const savedWatchdog = await readDailySummaryWatchdog(db);
+  const watchdog = evaluateDailySummaryWatchdog({
+    now,
+    report,
+    savedWatchdog,
+    sleepState: state,
+    machineStatus: cached?.status ?? "unknown",
+    reporterStale,
+  });
+  await persistDailySummaryWatchdogIfChanged(db, savedWatchdog, watchdog);
+  if (watchdog.flagged) {
+    console.log(`[keepalive:watchdog] daily-summary ${watchdog.status} dayIst=${watchdog.dayIst} reason=${watchdog.reason}`);
+  }
+
   const decision = decideSleepWake({
     nextRoutineAt: nextRoutine.at,
     lastVisitAt: lastVisit,
@@ -1387,9 +1543,25 @@ export default {
       let swFields = null;
       if (db) {
         try {
+          const now = Date.now();
           const report = await readReport(db);
-          const nextRoutine = await computeNextRoutine(db, report, Date.now());
-          swFields = { sleepwake: { nextRoutineAt: Number.isFinite(nextRoutine.at) ? nextRoutine.at : null, nextRoutineSource: nextRoutine.source } };
+          const nextRoutine = await computeNextRoutine(db, report, now);
+          const sleepState = await readSleepState(db);
+          const savedWatchdog = await readDailySummaryWatchdog(db);
+          const cachedForDs = await loadStatus(env);
+          const reporterStale = !report || !Number.isFinite(report.reportedAt) || (now - report.reportedAt > SW_REPORTER_STALE_MS);
+          const dailySummaryWatchdog = evaluateDailySummaryWatchdog({
+            now,
+            report,
+            savedWatchdog,
+            sleepState,
+            machineStatus: cachedForDs?.status ?? "unknown",
+            reporterStale,
+          });
+          swFields = {
+            sleepwake: { nextRoutineAt: Number.isFinite(nextRoutine.at) ? nextRoutine.at : null, nextRoutineSource: nextRoutine.source },
+            dailySummaryWatchdog,
+          };
         } catch { swFields = null; }
       }
       const withKa = (obj) => ({ ...obj, ...(kaFields || {}), ...(swFields || {}) });
@@ -1462,17 +1634,24 @@ export default {
       try { body = await request.json(); } catch { return json({ error: "bad_json" }, 400); }
       if (!body || typeof body !== "object") return json({ error: "bad_body" }, 400);
       const num = (v) => (typeof v === "number" && Number.isFinite(v) ? v : null);
+      const cronResult = normalizeCronResult(body.cronResult);
       const report = {
         nextNativeRun: num(body.nextNativeRun),
         agentActive: body.agentActive === true,
         agentLastActiveAt: num(body.agentLastActiveAt),
         uptimeSec: num(body.uptimeSec),
         reportedAt: Date.now(),
+        ...(cronResult ? { cronResult } : {}),
       };
       const db = env.QWENPAW_DB && env.USE_D1 === "1" ? env.QWENPAW_DB : null;
       if (!db) return json({ error: "store_unavailable" }, 503);
       const wrote = await swMetaPut(db, "sleepwake:report", JSON.stringify(report));
       if (!wrote) return json({ error: "store_unavailable" }, 503);
+      if (cronResult) {
+        const prevWd = await readDailySummaryWatchdog(db);
+        const wd = evaluateDailySummaryWatchdog({ now: report.reportedAt, report, savedWatchdog: prevWd, reporterStale: false });
+        await persistDailySummaryWatchdogIfChanged(db, prevWd, wd);
+      }
       return json({ ok: true, stored: report });
     }
 
@@ -1533,7 +1712,16 @@ export default {
       // stale 62729 sat in this field for hours after the flip). The
       // flip's recorded value is still in the state row for audit.
       const runStart = await readRunStart(db);
+      const savedWatchdog = await readDailySummaryWatchdog(db);
       const reporterStale = !report || !Number.isFinite(report.reportedAt) || (now - report.reportedAt > SW_REPORTER_STALE_MS);
+      const dailySummaryWatchdog = evaluateDailySummaryWatchdog({
+        now,
+        report,
+        savedWatchdog,
+        sleepState: state,
+        machineStatus: cached?.status ?? "unknown",
+        reporterStale,
+      });
       return json({
         mode: state.mode,
         since: state.since || null,
@@ -1552,6 +1740,7 @@ export default {
         restActive: rest.resting,
         restReason: rest.reason,
         machineStatus: cached?.status ?? "unknown",
+        dailySummaryWatchdog,
         checkedAt: new Date(now).toISOString(),
       });
     }
@@ -1567,4 +1756,4 @@ export default {
 
 // Named exports for the harness (features/sleepwake/harness-sleepwake.mjs).
 // The Worker runtime only uses the default export; these are inert there.
-export { decideSleepWake, nextRun, readKeepAliveEnabled };
+export { decideSleepWake, nextRun, readKeepAliveEnabled, evaluateDailySummaryWatchdog };

@@ -21,13 +21,25 @@
   is the UI gate; the lease in the Worker is the enforcement.
 -->
 <style>
+  /* Hallmark · v2.0.0 · theme: AgentX computer (custom) · genre modern-minimal · shape: rail + canvas */
   :root{
-    --bg:#0f1115; --panel:#151922; --line:#232936; --ink:#e8eaf0; --dim:#98a2b3;
-    --ok:#3ddc97; --warn:#ffb454; --bad:#ff6b6b; --accent:#6ea8fe;
+    color-scheme:dark;
+    --color-bg:#0f1115; --color-surface:#151922; --color-line:#232936;
+    --color-ink:#e8eaf0; --color-muted:#98a2b3;
+    --color-ok:#3ddc97; --color-warn:#ffb454; --color-bad:#ff6b6b; --color-accent:#6ea8fe;
+    --bg:var(--color-bg); --panel:var(--color-surface); --line:var(--color-line);
+    --ink:var(--color-ink); --dim:var(--color-muted);
+    --ok:var(--color-ok); --warn:var(--color-warn); --bad:var(--color-bad); --accent:var(--color-accent);
   }
   *{box-sizing:border-box}
-  html,body{margin:0;height:100%;background:var(--bg);color:var(--ink);
+  ::selection{background:var(--accent);color:#0b1020}
+  html{scrollbar-color:var(--line) var(--bg);caret-color:var(--accent)}
+  html,body{margin:0;height:100%;overflow-x:clip;background:var(--bg);color:var(--ink);
     font:14px/1.5 ui-sans-serif,system-ui,-apple-system,"Segoe UI",sans-serif}
+  button:focus-visible,input:focus-visible,a:focus-visible,[tabindex]:focus-visible{
+    outline:2px solid var(--accent);outline-offset:2px}
+  button:active,.tab:active{opacity:.85}
+  h2,h4,.title{overflow-wrap:break-word;min-width:0}
   button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
   .btn{border:1px solid var(--line);border-radius:8px;padding:6px 12px;font-size:13px;
     background:var(--panel);transition:border-color .15s,background .15s}
@@ -70,11 +82,11 @@
   @keyframes spin{to{transform:rotate(360deg)}}
 
   /* ---- rail preview ---- */
-  .preview{position:relative;margin:12px;aspect-ratio:16/10;border:1px solid var(--line);
+  .preview{position:relative;margin:12px 12px 6px;aspect-ratio:16/10;border:1px solid var(--line);
     border-radius:10px;overflow:hidden;background:#000}
   .preview iframe{position:absolute;inset:0;width:100%;height:100%;border:0;pointer-events:none}
-  .preview .open{position:absolute;inset:auto 8px 8px auto;font-size:12px;padding:4px 10px;
-    border-radius:999px;background:#0e1420cc;border:1px solid var(--line);backdrop-filter:blur(6px)}
+  .preview-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;
+    margin:0 12px 6px;font-size:12px;color:var(--dim)}
   .preview .asleep{position:absolute;inset:0;display:grid;place-items:center;gap:8px;
     background:#0b0d11;color:var(--dim);font-size:12px}
   /* BUGS.md B-30. The `hidden` attribute is applied by the UA stylesheet as
@@ -158,13 +170,14 @@
   body.embed #stage{display:none}
   body.embed #railTitle{display:none}
   body.embed #railExpand{display:none}
+  @media (prefers-reduced-motion:reduce){.spinner{animation:none}.btn,.toast{transition:none}}
 </style>
 </head>
 <body>
 <div id="rail">
   <header>
     <span class="title" id="railTitle">Computer</span>
-    <span class="pill" id="railLive">…</span>
+    <span class="pill" id="railLive">Loading…</span>
     <!--
       A persistent way into the overlay, in the RAIL header — never covered by
       the screen. B-34 was the absence of any such control: the overlay covered
@@ -190,7 +203,10 @@
       <span>Asleep</span>
       <button class="btn" id="previewWake">Wake</button>
     </div>
-    <button class="open" id="previewOpen">Open</button>
+  </div>
+  <div class="preview-foot">
+    <span class="k">Preview</span>
+    <button class="btn" id="previewOpen">Open</button>
   </div>
   <div class="tabs" role="tablist">
     <button class="tab" role="tab" aria-selected="true" data-tab="live">Live</button>
@@ -199,10 +215,10 @@
     <button class="tab" role="tab" aria-selected="false" data-tab="advanced">Advanced</button>
   </div>
   <div class="tab-body pane" data-pane="live" data-active>
-    <div class="row"><span class="k">Status</span><span id="stStatus">—</span></div>
-    <div class="row"><span class="k">Generation</span><span id="stGen">—</span></div>
-    <div class="row"><span class="k">Holder</span><span id="stHolder">—</span></div>
-    <div class="row"><span class="k">Lease left</span><span id="stLease">—</span></div>
+    <div class="row"><span class="k">Status</span><span id="stStatus">Loading…</span></div>
+    <div class="row"><span class="k">Generation</span><span id="stGen">Loading…</span></div>
+    <div class="row"><span class="k">Holder</span><span id="stHolder">Loading…</span></div>
+    <div class="row"><span class="k">Lease left</span><span id="stLease">Loading…</span></div>
   </div>
   <!--
     Terminal. A ROOT SHELL, so the tab is deliberately inert until control is
@@ -231,7 +247,7 @@
       The recorded steps become a draft skill.</p>
     <div class="row"><span class="k">Recording</span><span id="teachState">idle</span></div>
     <div class="row"><span class="k">Goal</span></div>
-    <input type="text" id="teachGoal" placeholder="What are you teaching? e.g. Check the inbox and summarise new mail"
+    <input type="text" id="teachGoal" placeholder="e.g. Check inbox for new mail"
            style="width:100%;font:inherit;font-size:13px;padding:7px 10px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink)">
     <label class="toggle" style="margin-top:10px">
       <input type="checkbox" id="teachSensitive"> Sensitive (hide what I type or paste)
@@ -246,11 +262,11 @@
     </p>
   </div>
   <div class="tab-body pane" data-pane="advanced">
-    <div class="row"><span class="k">Computer</span><span id="advName">—</span></div>
+    <div class="row"><span class="k">Computer</span><span id="advName">Loading…</span></div>
     <div class="row"><span class="k">Mode</span>
       <label class="toggle"><input type="checkbox" id="advPrivate"> Private</label></div>
-    <div class="row"><span class="k">Preview bytes</span><span id="advPreview">—</span></div>
-    <div class="row"><span class="k">Last capture</span><span id="advCaptured">—</span></div>
+    <div class="row"><span class="k">Preview bytes</span><span id="advPreview">Loading…</span></div>
+    <div class="row"><span class="k">Last capture</span><span id="advCaptured">Loading…</span></div>
     <p style="margin-top:14px;font-size:12px">
       Private isolates the browser profile and home directory for this computer.
       Team shares the sign-ins with everyone in the space.
@@ -271,7 +287,7 @@
             sandbox="allow-scripts allow-pointer-lock"
             allow="clipboard-read; clipboard-write; fullscreen"></iframe>
     <div class="screen-veil" id="stageVeil">
-      <div><div class="spinner"></div><div id="stageVeilText">Opening the computer…</div></div>
+      <div><div class="spinner"></div><div id="stageVeilText">Checking computer…</div></div>
     </div>
   </div>
 </div>
@@ -279,7 +295,7 @@
 <div id="overlay">
   <header>
     <span class="title" id="ovTitle">Computer</span>
-    <span class="pill" id="ovLive">…</span>
+    <span class="pill" id="ovLive">Loading…</span>
     <span class="pill you" id="ovYou" hidden>You have control</span>
     <button class="btn ghost" id="ovStop" hidden>Stop</button>
     <button class="btn primary" id="ovTake" hidden>Take control</button>
@@ -385,6 +401,9 @@
     draft: null,             // the draft the editor is showing
     terminal: null,          // an open shell session, or null
     lastPreviewSha: null,
+    previewBytes: null,
+    previewCapturedAt: null,
+    loadedOnce: false,
     reconnectAttempts: 0,
     errors: [],
   };
@@ -519,15 +538,42 @@
     return state.mode === "private" ? "Private computer" : "Team computer";
   }
 
+  function formatBytes(bytes) {
+    if (typeof bytes !== "number" || !Number.isFinite(bytes) || bytes < 0) return "None yet";
+    if (bytes < 1024) return bytes + " B";
+    if (bytes < 1024 * 1024) return (bytes / 1024).toFixed(1) + " KB";
+    return (bytes / (1024 * 1024)).toFixed(2) + " MB";
+  }
+
+  function formatCapturedAt(iso) {
+    if (!iso) return "None yet";
+    const ts = Date.parse(iso);
+    return Number.isFinite(ts) ? new Date(ts).toLocaleString() : String(iso);
+  }
+
+  function applyState(d) {
+    state.loadedOnce = true;
+    state.generation = d.generation ?? state.generation ?? 0;
+    state.mode = d.mode ?? "team";
+    state.status = d.status ?? "unknown";
+    state.leaseId = d.lease?.leaseId || null;
+    state.leaseExpiresAt = d.lease?.expiresAt || 0;
+    const p = d.preview && typeof d.preview === "object" ? d.preview : null;
+    state.previewBytes = typeof p?.bytes === "number" ? p.bytes : null;
+    state.previewCapturedAt = p?.capturedAt || null;
+    if (p?.sha256) state.lastPreviewSha = p.sha256;
+  }
+
   function render() {
     const live = state.status === "running" || state.status === "up";
     const held = Boolean(state.leaseId) && state.leaseExpiresAt > Date.now();
+    const loading = !state.loadedOnce && state.status === "unknown";
 
     el.railTitle.textContent = label();
     el.ovTitle.textContent = label();
     for (const badge of [el.railLive, el.ovLive]) {
-      badge.textContent = !live ? "Asleep" : held ? "Live" : "Live";
-      badge.className = "pill" + (live ? " live" : " warn");
+      badge.textContent = loading ? "Loading…" : !live ? "Asleep" : held ? "Live" : "Live";
+      badge.className = "pill" + (live ? " live" : loading ? "" : " warn");
     }
     el.ovYou.hidden = !held;
     // While holding control: release is the primary action and the pointer gate
@@ -545,14 +591,16 @@
       el.stageFrame.classList.toggle("held", !held);
     }
 
-    el.stStatus.textContent = state.status;
-    el.stGen.textContent = String(state.generation);
-    el.stHolder.textContent = held ? "you" : "agent";
-    el.stLease.textContent = held
+    el.stStatus.textContent = loading ? "Loading…" : state.status;
+    el.stGen.textContent = loading ? "Loading…" : String(state.generation);
+    el.stHolder.textContent = loading ? "Loading…" : held ? "you" : "agent";
+    el.stLease.textContent = loading ? "Loading…" : held
       ? Math.max(0, Math.round((state.leaseExpiresAt - Date.now()) / 1000)) + "s"
-      : "—";
-    el.advName.textContent = state.computer;
+      : "None";
+    el.advName.textContent = loading ? "Loading…" : state.computer;
     el.advPrivate.checked = state.mode === "private";
+    el.advPreview.textContent = loading ? "Loading…" : formatBytes(state.previewBytes);
+    el.advCaptured.textContent = loading ? "Loading…" : formatCapturedAt(state.previewCapturedAt);
     el.teachStart.disabled = !held || state.recording;
     el.teachStop.disabled = !state.recording;
     el.teachState.textContent = state.recording ? "recording…" : "idle";
@@ -596,13 +644,7 @@
     clearTimeout(loadTimer);
     const r = await api("/computer/state?computer=" + encodeURIComponent(state.computer));
     if (!r.ok || !r.data) { setPhase("failed", "Could not read the computer state."); return; }
-    Object.assign(state, {
-      generation: r.data.generation ?? state.generation,
-      mode: r.data.mode ?? state.mode,
-      status: r.data.status ?? state.status,
-      leaseId: r.data.lease?.leaseId || null,
-      leaseExpiresAt: r.data.lease?.expiresAt || 0,
-    });
+    applyState(r.data);
     render();
 
     if (state.status !== "running" && state.status !== "up") {
@@ -1072,13 +1114,7 @@
   async function refresh() {
     const r = await api("/computer/state?computer=" + encodeURIComponent(state.computer));
     if (r.ok && r.data) {
-      Object.assign(state, {
-        generation: r.data.generation ?? 0,
-        mode: r.data.mode ?? "team",
-        status: r.data.status ?? "unknown",
-        leaseId: r.data.lease?.leaseId || null,
-        leaseExpiresAt: r.data.lease?.expiresAt || 0,
-      });
+      applyState(r.data);
       if (r.data.needsYou) showNeedsYou(r.data.needsYou); else hideNeedsYou();
       render();
     }
@@ -1430,6 +1466,11 @@
     // would waste the first three requests and show three error states.
     await ensureSession();
     if (sessionState === "needed") {
+      el.railLive.textContent = "Signed out";
+      el.ovLive.textContent = "Signed out";
+      el.stStatus.textContent = "Signed out";
+      el.advPreview.textContent = "Sign in first";
+      el.advCaptured.textContent = "Sign in first";
       setPhase("failed", "Sign in to the AgentX console first — this page shows the "
         + "computer that account controls.");
       return;
@@ -1439,6 +1480,9 @@
     await loadTeach();
     const r = await api("/computer/computers");
     if (!r.ok && r.status === 401) {
+      el.railLive.textContent = "Session expired";
+      el.ovLive.textContent = "Session expired";
+      el.stStatus.textContent = "Session expired";
       setPhase("failed", "Your console session expired. Sign in again, then reload.");
       return;
     }

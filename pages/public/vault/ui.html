@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Vault — AgentX</title>
 <style>
-  body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; margin: 0; background: #0f1115; color: #e5e7eb; }
+  body { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; margin: 0; background: #0f1115; color: #e5e7eb; overflow-x: clip; }
   header { padding: 16px 20px; border-bottom: 1px solid #262b33; display: flex; flex-direction: column; align-items: flex-start; gap: 4px; }
   header h1 { font-size: 18px; margin: 0; }
   header p { margin: 0; color: #9ca3af; font-size: 13px; }
@@ -13,7 +13,7 @@
   main { max-width: 860px; margin: 0 auto; padding: 16px 20px 40px; }
   .row { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
   input, select, textarea { background: #171a21; color: #e5e7eb; border: 1px solid #2b303a; border-radius: 6px; padding: 8px 10px; font: inherit; }
-  input:focus, select:focus, textarea:focus { outline: 2px solid #3b82f6; border-color: #3b82f6; }
+  input:focus, select:focus, textarea:focus, button:focus-visible, a:focus-visible { outline: 2px solid #3b82f6; outline-offset: 2px; border-color: #3b82f6; }
   button { background: #2563eb; color: #fff; border: 0; border-radius: 6px; padding: 8px 14px; font: inherit; cursor: pointer; }
   button.secondary { background: #262b33; color: #e5e7eb; }
   button.danger { background: #b91c1c; }
@@ -43,6 +43,7 @@
   <p>Keys the agent can use but never see. Values are decrypted only inside the server; the list below shows metadata only.</p>
 </header>
 <main>
+  <div id="loadingNote" class="card meta" role="status">Loading vault…</div>
   <div id="sessionNote" class="card" hidden>
     <p>Sign in to the AgentX console first, then reload this page.</p>
     <p class="hint">Open the console, sign in as usual, and come back here.</p>
@@ -102,7 +103,7 @@
       </div>
     </form>
 
-    <div id="list"></div>
+    <div id="list"><p class="hint">Loading saved keys…</p></div>
   </div>
 </main>
 

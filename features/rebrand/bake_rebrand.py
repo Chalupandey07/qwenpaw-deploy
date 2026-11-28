@@ -73,16 +73,16 @@ def bake(root: Path) -> tuple[bool, str]:
     # Inject before </body>, exactly where the proxy puts it.
     html = html.replace("</body>", block + "</body>", 1)
 
-    # The injected tag loads /search-settings-ui.js; on the origin that
-    # file must be served by the console itself, so place it beside
-    # index.html (the console's static root). The source lives in the
-    # repo at pages/public/, two levels above this directory.
+    # The legacy /search-settings-ui.js injection has been retired (T5C.4):
+    # the console source itself now ships Settings > Your Keys. Copy the file
+    # only if present so older trees still work cleanly.
     src_ui = HERE.parent.parent / "pages" / "public" / "search-settings-ui.js"
-    if not src_ui.is_file():
-        return False, f"NOT FOUND: {src_ui}"
-    dest_ui = root / SEARCH_UI_REL
-    dest_ui.parent.mkdir(parents=True, exist_ok=True)
-    shutil.copyfile(src_ui, dest_ui)
+    copied_note = ""
+    if src_ui.is_file():
+        dest_ui = root / SEARCH_UI_REL
+        dest_ui.parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(src_ui, dest_ui)
+        copied_note = f" (+ {dest_ui.name})"
 
     index.write_text(html, encoding="utf-8")
 
@@ -90,7 +90,7 @@ def bake(root: Path) -> tuple[bool, str]:
     final = index.read_text(encoding="utf-8")
     if MARKER not in final or "</body>" not in final:
         return False, f"REFUSED: marker did not survive in {index}"
-    return True, f"baked: {index} (+ {dest_ui.name})"
+    return True, f"baked: {index}{copied_note}"
 
 
 def main(argv: list[str]) -> int:

@@ -254,8 +254,8 @@ configuring, and no TinyFish key is needed anywhere.
 | `features/tinyfish/SKILL.md` | The skill (v3.0, Monid route, free endpoints only, exact schemas). |
 | `features/tinyfish/README.md` | This file. |
 | `features/tinyfish/test_tinyfish.py` | Machine-free selftest: Monid argv building, endpoint blocklist (paid endpoints can never be constructed), env-based fallback decision, feature flags, error mapping, schema-shape checks, SKILL.md doc checks. Never touches the network. |
-| `pages/public/search-settings-ui.js` | The injected Search section (Settings page): key field + 3 checkboxes, loads via `GET /api/envs`, saves via `PATCH /api/envs`, removes the key via `DELETE /api/envs/TINYFISH_API_KEY`. |
-| `features/tinyfish/test_search_settings_ui.mjs` | Node harness for the Search section. Run: `node features/tinyfish/test_search_settings_ui.mjs`. |
+| `search-settings-ui.js` *(deleted in T5C.4)* | Legacy injected Search section (Settings page) — retired once native Console Settings > Your Keys replaced HTML injection in `pages/public/_worker.js`. |
+| `features/tinyfish/test_search_settings_ui.mjs` | Node harness verifying retirement of the legacy injected Search module. Run: `node features/tinyfish/test_search_settings_ui.mjs`. |
 
 Machine paths: skill installed at
 `/data/home/qwenpaw/working/workspaces/default/skills/tinyfish/SKILL.md`,

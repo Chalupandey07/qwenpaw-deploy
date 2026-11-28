@@ -317,12 +317,15 @@ async function submitForm(e) {
 }
 
 async function boot() {
+  setStatus("Checking session…", null);
   const ok = await ensureSession();
+  $("loadingNote").hidden = true;
   if (!ok) {
     $("sessionNote").hidden = false;
     return;
   }
   $("app").hidden = false;
+  setStatus("Loading keys…", null);
   await load();
 
   $("search").addEventListener("input", render);

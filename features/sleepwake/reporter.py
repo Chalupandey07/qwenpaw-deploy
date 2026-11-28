@@ -214,6 +214,77 @@ def next_native_run(now_dt):
     return best
 
 
+DAILY_SUMMARY_JOB_ID = "5db1617c-a567-43f8-9908-a431b4e4618a"
+
+
+def _to_epoch_ms(val):
+    if isinstance(val, (int, float)) and not isinstance(val, bool):
+        return int(val * 1000) if val < 10_000_000_000 else int(val)
+    if isinstance(val, str):
+        dt = _parse_iso(val)
+        if dt is not None:
+            return int(dt.timestamp() * 1000)
+    return None
+
+
+def latest_daily_summary_result(base_dir=None):
+    """Inspect jobs.json for the daily-summary job's latest run state, if recorded.
+
+    Returns None when absent (e.g. empty workspaces or no recorded run state),
+    so callers omit `cronResult` unless the machine actually observed one.
+    """
+    base = base_dir or os.path.join(QWENPAW_HOME, "working", "workspaces")
+    try:
+        workspaces = sorted(os.listdir(base))
+    except OSError:
+        return None
+    for ws in workspaces:
+        path = os.path.join(base, ws, "jobs.json")
+        try:
+            with open(path, "r", encoding="utf-8") as f:
+                data = json.load(f)
+        except (OSError, ValueError):
+            continue
+        for job in (data.get("jobs") or []):
+            if not isinstance(job, dict):
+                continue
+            jid = str(job.get("id") or "")
+            name = str(job.get("name") or "")
+            sched = job.get("schedule") or {}
+            is_daily = (
+                jid == DAILY_SUMMARY_JOB_ID
+                or jid == "daily-summary"
+                or ("daily" in name.lower() and "summary" in name.lower())
+                or (sched.get("type") == "cron" and str(sched.get("cron") or "").strip() == "0 7 * * *")
+            )
+            if not is_daily:
+                continue
+            st = job.get("state") if isinstance(job.get("state"), dict) else {}
+            ran_at = (
+                _to_epoch_ms(job.get("last_run_at"))
+                or _to_epoch_ms(job.get("lastRunAt"))
+                or _to_epoch_ms(st.get("last_run_at"))
+                or _to_epoch_ms(st.get("lastRunAt"))
+            )
+            status = (
+                job.get("last_status")
+                or job.get("lastStatus")
+                or st.get("last_status")
+                or st.get("lastStatus")
+                or st.get("last_result")
+            )
+            err = job.get("last_error") or st.get("last_error") or st.get("error")
+            if ran_at is None and status is None:
+                continue
+            out = {"jobId": jid or DAILY_SUMMARY_JOB_ID, "ranAt": ran_at}
+            if status is not None:
+                out["status"] = str(status).lower()
+            if err:
+                out["error"] = str(err)[:160]
+            return out
+    return None
+
+
 def last_activity_epoch():
     """Newest mtime (epoch seconds) across the activity signals. None if none exist."""
     best = None
@@ -244,12 +315,16 @@ def build_report(now=None):
     nxt = next_native_run(now_dt)
     last_active = last_activity_epoch()
     agent_active = last_active is not None and (now_s - last_active) < AGENT_IDLE_SECONDS
-    return {
+    rep = {
         "nextNativeRun": int(nxt.timestamp() * 1000) if nxt is not None else None,
         "agentActive": bool(agent_active),
         "agentLastActiveAt": int(last_active * 1000) if last_active is not None else None,
         "uptimeSec": None,
     }
+    cron_res = latest_daily_summary_result()
+    if cron_res is not None:
+        rep["cronResult"] = cron_res
+    return rep
 
 
 def post_report(report, token):
@@ -311,6 +386,24 @@ def _selftest():
     check("report nextNativeRun is null (jobs.json empty)", rep["nextNativeRun"] is None)
     # The User-Agent is not Python-urllib's default (Cloudflare blocks it with 1010).
     check("reporter sends its own User-Agent", "urllib" not in USER_AGENT.lower())
+    # Daily-summary cron_result extraction from jobs.json (omitted when absent).
+    import tempfile
+    with tempfile.TemporaryDirectory() as td:
+        ws = os.path.join(td, "default")
+        os.makedirs(ws)
+        with open(os.path.join(ws, "jobs.json"), "w", encoding="utf-8") as f:
+            json.dump({"jobs": [{
+                "id": DAILY_SUMMARY_JOB_ID,
+                "name": "Daily summary 07:00 IST",
+                "schedule": {"type": "cron", "cron": "0 7 * * *", "timezone": "Asia/Kolkata"},
+                "state": {"last_run_at": "2026-11-28T07:02:00+05:30", "last_status": "ok"},
+            }]}, f)
+        cr = latest_daily_summary_result(td)
+        check("daily summary cronResult extracted from jobs.json",
+              cr is not None and cr.get("jobId") == DAILY_SUMMARY_JOB_ID
+              and cr.get("status") == "ok" and isinstance(cr.get("ranAt"), int))
+    check("daily summary cronResult is None when absent",
+          latest_daily_summary_result(os.path.join(tempfile.gettempdir(), "nonexistent-ws-xyz")) is None)
     failed = [n for n, ok in checks if not ok]
     print(f"sleepwake-reporter selftest: {len(checks) - len(failed)} passed, {len(failed)} failed")
     for n in failed:

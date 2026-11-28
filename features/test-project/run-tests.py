@@ -1549,7 +1549,7 @@ def t106():
 
 
 def t107():
-    """The vault broker: env-var injection + output scrubbing (29 checks).
+    """The vault broker: env-var injection + output scrubbing + egress guard (33 checks).
 
     Machine-free selftest of features/vault/vault-broker.py (which also
     tests the shared redact.py). Asserts the per-kind redaction forms
@@ -1566,12 +1566,11 @@ def t107():
     value scrubbed and the child env free of the broker token, replay /
     bad token / wrong-item token -> 401, broker token alone -> 400,
     no token -> 400, no key configured -> 503 (fail closed), GET -> 405.
-    The live broker (Unix-socket/
-    bridge service, /run with a real command, env | sort proving
-    [redacted]) is verified by Muse at deploy time — see
-    features/vault/README.md.
+    Also T5B.2 (2026-11-28): egress_guard wiring in /run, /sandbox/inject,
+    and /request blocks --proxy escape flags, leaked secrets in argv, and
+    China hosts (403 egress_denied) before execution or socket open.
     """
-    return _py_script_harness(["features/vault/vault-broker.py", "--selftest"], 29)
+    return _py_script_harness(["features/vault/vault-broker.py", "--selftest"], 33)
 
 
 def t108():
@@ -1621,20 +1620,19 @@ def t108():
 
 
 def t109():
-    """The sleep/wake reporter: next native run + agent activity (12 checks).
+    """The sleep/wake reporter: next native run + agent activity + daily summary cronResult (14 checks).
 
     Machine-free selftest of features/sleepwake/reporter.py. Asserts the
     cron next-run (daily 07:00 IST same-day + next-day, weekly Monday,
     every-30-min steps), that a bad cron raises (never a silent wrong
-    time), ISO parsing, the report shape (all four keys, uptimeSec is null
-    — unknown, not invented), that the report is null for nextNativeRun
-    when jobs.json is empty, and that the reporter sends its own
-    User-Agent (Cloudflare blocks Python-urllib's default with 1010).
-    The live reporter (systemd timer, POST /report, the machine actually
-    reporting agent activity) is verified by Muse at deploy time — see
-    features/sleepwake/README.md.
+    time), ISO parsing, the report shape (all four base keys, uptimeSec is
+    null — unknown, not invented), that the report is null for nextNativeRun
+    when jobs.json is empty, that latest_daily_summary_result extracts
+    last_run_at / last_status from jobs.json when present (omitted when
+    absent), and that the reporter sends its own User-Agent (Cloudflare
+    blocks Python-urllib's default with 1010).
     """
-    return _py_script_harness(["features/sleepwake/reporter.py", "--selftest"], 12)
+    return _py_script_harness(["features/sleepwake/reporter.py", "--selftest"], 14)
 
 
 def t110():
@@ -1957,19 +1955,16 @@ def t116():
     _worker.js wiring lands (and 3/22 against a PUT instead of PATCH,
     2/22 against a buildSaveBody that always sends the key).
 
-    KNOWN ARCHITECTURE NOTE (not a failure): pages/public/_worker.js no
-    longer injects HTML at all — commit e005407 (2026-11-21, "Strip ALL
-    HTML injection from Pages worker") removed the injection and the
-    /search-settings-ui.js asset route on purpose. The section now ships
-    by ORIGIN BAKE instead: features/rebrand/bake_rebrand.py injects the
-    block into the console's index.html at image build and copies
-    search-settings-ui.js next to it (covered by
-    features/rebrand/harness-rebrand.mjs, 59/59). The UI harness accepts
-    either wiring and asserts one of them holds.
+    T5C.4 UPDATE (2026-11-28): pages/public/search-settings-ui.js has
+    been deleted because the native Console Settings > Your Keys section
+    replaced it completely and commit e005407 had already stripped all HTML
+    injection from _worker.js. features/tinyfish/test_search_settings_ui.mjs
+    now asserts that legacy asset absence, zero _worker.js injection/route
+    leftovers, and intact SKILL.md Settings env rules (6 checks).
     """
     s1, m1 = _py_script_harness(
         ["features/tinyfish/test_tinyfish.py", "--selftest"], 138)
-    s2, m2 = _harness("features/tinyfish/test_search_settings_ui.mjs", 39)
+    s2, m2 = _harness("features/tinyfish/test_search_settings_ui.mjs", 6)
     good = s1 == "PASS" and s2 == "PASS"
     return ("PASS" if good else "FAIL",
             f"skill selftest: {m1} | search UI: {m2}")
@@ -2895,10 +2890,25 @@ def t143():
     is verified by Muse after the Pages/Workers deploy — blocked by the
     2026-11-18 Workers 1027 outage until the 00:00 UTC reset.
     """
-    a = _harness("features/smart-sleep/harness-smart-sleep.mjs", 131)
+    a = _harness("features/smart-sleep/harness-smart-sleep.mjs", 133)
     b = _harness("features/smart-sleep/harness-smart-sleep-pages.mjs", 105)
     ok = a[0] == "PASS" and b[0] == "PASS"
     return ("PASS" if ok else "FAIL", a[1] + " | " + b[1])
+
+
+def t146():
+    """Sleep/wake v3 direct InstaBox suspend (70 checks)."""
+    return _harness("features/smart-sleep/harness-sleepwake-v3.mjs", 70)
+
+
+def t147():
+    """Daily-summary Worker watchdog A1 + /status display (15 checks)."""
+    return _harness("features/smart-sleep/harness-daily-summary-watchdog.mjs", 15)
+
+
+def t148():
+    """Computer & Vault UI Hallmark / loading / live-metadata fixes T5C.2 + T5D.4 (15 checks)."""
+    return _harness("features/computer/harness-computer-ui-fixes.mjs", 15)
 
 
 def t144():
@@ -3555,6 +3565,9 @@ TESTS = [
     ("T143", "smart sleep/wake: keep-alive ON/OFF toggle (POST /keepalive, Bearer <redacted>, D1 keepalive:enabled, tick early-return fail-closed, /status + /sleepwake/state keepAlive fields) + max-run guard (sleep at 7h uptime even when busy, WAKE/rest still win) + Hallmark waking/cooldown/status pages (no polling, scaleX bars, keep-alive switch, /status sleepwake.nextRoutineAt) (harness)", "sleepwake", "protocol", t143),
     ("T144", "settings white-area fix round 4 (AX-DIAG removed): settings-white-area rule only — nav-anchored shell + ancestors stretched to 100dvh (!important) and painted with the --app-bg theme variable (#f9f8f4 light / #141414 dark, class fallback), never from the shell's background (the shell is transparent inside a WHITE full-height .index-module__mainContentLayout wrapper that covers the html/body paint), no diagnostic line (AX-DIAG removed in round 4 after the round-3 values were read live), no-op off /settings and before nav mounts, cleanup removes ancestor paint on leaving Settings (harness subset, 19 checks)", "rebrand", "protocol", t144),
     ("T145", "multi-tab takeover (Step 10): the bundle patch registers the owner AbortController and aborts it on BroadcastChannel release-ownership; the Pages queue-takeover rule adds exactly one Take over sending button on the queue-only banner (document-wide guard, moved not recreated, banner-root placement, 15s retry re-enable) and hides the dead Interrupt & send while the banner is up; the takeover2 cache bust renames the chat chunk and versions the entry script (harness, 60 checks)", "queue", "protocol", t145),
+    ("T146", "sleep/wake v3 direct InstaBox POST /suspend, permanent vs transient backoff, /sleepwake/state block visibility (harness, 70 checks)", "sleepwake", "protocol", t146),
+    ("T147", "daily-summary Worker watchdog A1: evaluates 07:00 IST cron_result with ~07:10 IST miss flag, change-only D1 persistence, 0 KV writes, /status & status-page.html display (harness, 15 checks)", "sleepwake", "protocol", t147),
+    ("T148", "Computer ui.html Hallmark floor + live preview bytes/timestamp + loading state + short Teach placeholder + non-overlapping Preview footer + Vault loading indicator (harness, 15 checks)", "computer", "protocol", t148),
 ]
 
 SKIP_NOTE = {
