@@ -3,7 +3,7 @@
 One page, two lists, no ambiguity. "Implemented" means the code is merged;
 where it is not yet verified live, that is stated.
 
-Last updated: 2026-11-15 (after the correctness pass).
+Last updated: 2026-11-28 (see also `CHANGES-AND-PENDING-2026-11-28.md` and `TASKS.md` for full 2026-11-28 changes, tests `T146`–`T153`, and remaining pending items).
 
 ---
 
