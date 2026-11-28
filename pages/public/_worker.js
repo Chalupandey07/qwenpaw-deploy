@@ -30,7 +30,7 @@ import {
   mintSession, sessionFromRequest, sessionSetCookie, sessionClearCookie, SESSION_TTL_MS,
 } from "./session.js";
 
-const ORIGIN = "https://8088-agq5wqqo2fvypym7rjlpvngc2m.instabox.tech";
+const ORIGIN = "https://8088-agrceevcdlbbnazwqrurpkjb5e.instabox.tech"; // TEST MACHINE (ratul@muse.ai) is the main while the main machine is locked (2026-11-28). Main machine origin: https://8088-agq5wqqo2fvypym7rjlpvngc2m.instabox.tech — restore when it returns.
 const WAKE_WAIT_MS = 45_000;
 // KEEPALIVE_URL and MACHINE_ID were declared here and never referenced:
 // the Vault/Rest/Computer UI lives in the console source itself and
