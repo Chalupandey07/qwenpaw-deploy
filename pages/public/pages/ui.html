@@ -1,0 +1,421 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pages — Live Dashboards &amp; Docs</title>
+<style>
+  :root, [data-theme="light"] {
+    --bg: #ffffff; --fg: #1c1c1c; --card: #f7f7f8; --border: #1c1c1c1c;
+    --muted: #f2f2f2; --muted-fg: #1c1c1ca6; --primary: #1c1c1c; --primary-fg: #fcfcfc;
+    --link: #0b6dd3; --ok: #00854a; --warn: #aa6300; --err: #cd2834;
+  }
+  [data-theme="dark"] {
+    --bg: #0a0a0a; --fg: #f5f5f5; --card: #161618; --border: #f5f5f51c;
+    --muted: #232326; --muted-fg: #f5f5f5a6; --primary: #f5f5f5; --primary-fg: #121212;
+    --link: #4d9bff; --ok: #00ba69; --warn: #e28600; --err: #ff6463;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; line-height: 1.5; }
+  header { padding: 16px 24px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: flex-start; gap: 12px; flex-wrap: wrap; }
+  header h1 { margin: 2px 0; font-size: 20px; font-weight: 600; }
+  header p { margin: 0; font-size: 13px; color: var(--muted-fg); }
+  a.back { color: var(--link); font-size: 13px; text-decoration: none; font-weight: 500; }
+  main { max-width: 1120px; margin: 0 auto; padding: 20px 24px 60px; }
+  .toolbar { display: flex; gap: 10px; flex-wrap: wrap; align-items: center; margin-bottom: 16px; }
+  input, select, textarea {
+    background: var(--card); color: var(--fg); border: 1px solid var(--border);
+    border-radius: 8px; padding: 8px 10px; font: inherit; font-size: 14px;
+  }
+  textarea { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12.5px; line-height: 1.45; }
+  input:focus, select:focus, textarea:focus, button:focus-visible, a:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+  button, .btn {
+    border: 1px solid var(--border); background: var(--muted); color: var(--fg);
+    border-radius: 8px; padding: 7px 13px; font: inherit; font-size: 13px; font-weight: 500;
+    cursor: pointer; text-decoration: none; display: inline-flex; align-items: center; gap: 6px;
+  }
+  button.primary, .btn.primary { background: var(--primary); color: var(--primary-fg); border-color: transparent; }
+  button.danger { color: var(--err); }
+  .card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 16px; margin-bottom: 14px; }
+  .grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 14px; }
+  .page-card { background: var(--card); border: 1px solid var(--border); border-radius: 12px; padding: 15px 16px; display: flex; flex-direction: column; justify-content: space-between; gap: 10px; }
+  .page-title { font-size: 16px; font-weight: 600; margin: 0 0 4px; }
+  .meta { font-size: 12px; color: var(--muted-fg); }
+  .pill { display: inline-block; font-size: 11px; font-weight: 600; padding: 2px 8px; border-radius: 999px; background: var(--muted); border: 1px solid var(--border); margin-right: 6px; }
+  .pill.pub { color: var(--ok); }
+  .pill.priv { color: var(--warn); }
+  .actions { display: flex; gap: 6px; flex-wrap: wrap; }
+  .editor-layout { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+  @media (max-width: 860px) { .editor-layout { grid-template-columns: 1fr; } }
+  label { display: block; font-size: 12px; font-weight: 600; color: var(--muted-fg); margin: 10px 0 4px; }
+  label input, label select, label textarea { width: 100%; display: block; margin-top: 4px; }
+  iframe#previewFrame { width: 100%; height: 520px; border: 1px solid var(--border); border-radius: 10px; background: #fff; }
+  .status-err { color: var(--err); font-size: 13px; }
+  .status-ok { color: var(--ok); font-size: 13px; }
+</style>
+</head>
+<body>
+<header>
+  <div>
+    <a class="back" href="/">← Back to console</a>
+    <h1>Pages — Live Dashboards &amp; Docs</h1>
+    <p>Shareable live dashboards and reports built by bots or you, complete with SVG charts, sortable tables, and PDF download.</p>
+  </div>
+  <div class="actions">
+    <button id="themeBtn" type="button">Theme</button>
+    <button id="newBtn" type="button" class="primary">+ New Page</button>
+  </div>
+</header>
+<main>
+  <div id="loadingNote" class="card meta" role="status">Loading pages…</div>
+  <div id="sessionNote" class="card" hidden>
+    <p><strong>Sign in required for managing pages.</strong></p>
+    <p class="meta">Open the <a href="/">AgentX console</a> to authenticate your session, then reload this page. Public share links (<code>/p/&lt;slug&gt;</code>) remain directly shareable.</p>
+  </div>
+  <div id="app" hidden>
+    <div class="toolbar">
+      <input id="searchInput" type="search" placeholder="Filter by title or slug" aria-label="Filter pages">
+      <select id="kindFilter" aria-label="Filter by type">
+        <option value="">All types</option>
+        <option value="dashboard">Dashboards</option>
+        <option value="doc">Docs</option>
+      </select>
+      <span id="statusMsg" class="meta" role="status"></span>
+    </div>
+
+    <section id="editorCard" class="card" hidden>
+      <div class="toolbar" style="justify-content:space-between;margin-bottom:8px;">
+        <strong id="editorHeading">Create Live Page</strong>
+        <div class="actions">
+          <button type="button" data-tpl="ops">Template: Ops Dashboard</button>
+          <button type="button" data-tpl="doc">Template: Architecture Doc</button>
+          <button type="button" id="closeEditorBtn">Close</button>
+        </div>
+      </div>
+      <div class="editor-layout">
+        <div>
+          <label>Slug (URL path <code>/p/&lt;slug&gt;</code>)
+            <input id="fSlug" placeholder="ops-weekly-report" pattern="[a-z0-9][a-z0-9-]{1,62}">
+          </label>
+          <label>Title
+            <input id="fTitle" placeholder="Weekly System &amp; Task Metrics">
+          </label>
+          <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;">
+            <label>Kind
+              <select id="fKind"><option value="dashboard">Dashboard</option><option value="doc">Doc</option></select>
+            </label>
+            <label>Visibility
+              <select id="fVisibility"><option value="public">Public link</option><option value="private">Private (?k= token)</option></select>
+            </label>
+            <label>Theme
+              <select id="fTheme"><option value="light">Light</option><option value="dark">Dark</option></select>
+            </label>
+          </div>
+          <label>Blocks JSON Spec
+            <textarea id="fSpec" rows="15"></textarea>
+          </label>
+          <div class="actions" style="margin-top:10px;">
+            <button type="button" id="saveBtn" class="primary">Publish &amp; Get Share Link</button>
+            <a id="openSavedLink" class="btn" href="#" target="_blank" rel="noopener" hidden>Open Live Page ↗</a>
+          </div>
+        </div>
+        <div>
+          <label>Live Saved Preview</label>
+          <iframe id="previewFrame" title="Page preview" sandbox="allow-scripts allow-modals"></iframe>
+        </div>
+      </div>
+    </section>
+
+    <div id="pagesGrid" class="grid"></div>
+  </div>
+</main>
+<script>
+(() => {
+  const TEMPLATES = {
+    ops: {
+      slug: "ops-weekly-report",
+      title: "Agent Operations & Memory Dashboard",
+      summary: "Live telemetry across autonomous runs, memory compression, and uptime.",
+      kind: "dashboard",
+      visibility: "public",
+      theme: "light",
+      blocks: [
+        {
+          type: "metrics",
+          title: "Key Indicators",
+          items: [
+            { label: "Tasks Completed", value: "148", delta: "+18% this week", trend: "up", tone: "success" },
+            { label: "Search Latency (p95)", value: "3.4 ms", delta: "2,400+ indexed facts", trend: "down", tone: "accent" },
+            { label: "Memory Compression", value: "68%", delta: "Zero data loss", trend: "up", tone: "success" },
+            { label: "Active Skills", value: "26", delta: "2 refined automatically", trend: "flat", tone: "accent" }
+          ]
+        },
+        {
+          type: "grid",
+          columns: 2,
+          items: [
+            {
+              type: "chart",
+              chartType: "line",
+              title: "Weekly Autonomous Task Completions",
+              unit: "tasks",
+              labels: ["Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun"],
+              series: [
+                { name: "Succeeded", values: [14, 19, 21, 24, 29, 20, 21] },
+                { name: "Refined Skill", values: [2, 3, 4, 3, 5, 2, 3] }
+              ]
+            },
+            {
+              type: "chart",
+              chartType: "donut",
+              title: "Memory Store Composition",
+              totalLabel: "Entries",
+              items: [
+                { label: "Architecture Decisions", value: 420 },
+                { label: "Learned Lessons", value: 380 },
+                { label: "Session Chunks", value: 1150 },
+                { label: "User Model Traits", value: 95 }
+              ]
+            }
+          ]
+        },
+        {
+          type: "chart",
+          chartType: "bar",
+          title: "Storage Footprint Reduction (KB)",
+          unit: "KB",
+          items: [
+            { label: "Raw Uncompressed", value: 840 },
+            { label: "Dict Zlib + FTS5", value: 265 },
+            { label: "After Useless Clean", value: 210 }
+          ]
+        },
+        {
+          type: "table",
+          title: "Recent Published Runs",
+          columns: [
+            { key: "run", label: "Workflow" },
+            { key: "status", label: "Status" },
+            { key: "duration", label: "Duration", align: "right" }
+          ],
+          rows: [
+            { run: "Memory index compaction", status: "Done", duration: "42 ms" },
+            { run: "Hermes self-improve review", status: "Updated skill", duration: "190 ms" },
+            { run: "Pages SSR health report", status: "Published", duration: "18 ms" }
+          ]
+        }
+      ]
+    },
+    doc: {
+      slug: "system-architecture-brief",
+      title: "AgentX Architecture & Memory Brief",
+      summary: "Shareable technical brief generated by AgentX with printable PDF layout.",
+      kind: "doc",
+      visibility: "public",
+      theme: "light",
+      width: "column",
+      blocks: [
+        {
+          type: "callout",
+          tone: "info",
+          title: "Executive Summary",
+          body: "Memory stays compact using zlib compression and contentless FTS5 indexing, retrieving across **all sessions** in milliseconds."
+        },
+        {
+          type: "diagram",
+          title: "Closed Learning Loop Pipeline",
+          nodes: [
+            { id: "task", label: "Task Run", sub: "Steps & fixes" },
+            { id: "reflect", label: "Reflector", sub: "Hermes loop" },
+            { id: "skill", label: "Skill Draft", sub: "Scanner gated" },
+            { id: "mem", label: "Compact DB", sub: "Sub-10ms FTS5" }
+          ],
+          edges: [
+            ["task", "reflect", "transcript"],
+            ["reflect", "skill", "patch"],
+            ["reflect", "mem", "facts"]
+          ]
+        },
+        {
+          type: "markdown",
+          title: "Design Guarantees",
+          markdown: "## Core Rules\n- **Non-destructive:** Decisions, preferences, and lessons remain protected from automated cleaning.\n- **Audit trail:** Cleaned noise items record hashes before running SQLite VACUUM.\n- **Share & Print:** Export any page cleanly to PDF via browser print."
+        }
+      ]
+    }
+  };
+
+  let allPages = [];
+  const loadingNote = document.getElementById("loadingNote");
+  const sessionNote = document.getElementById("sessionNote");
+  const app = document.getElementById("app");
+  const grid = document.getElementById("pagesGrid");
+  const statusMsg = document.getElementById("statusMsg");
+  const editorCard = document.getElementById("editorCard");
+  const fSlug = document.getElementById("fSlug");
+  const fTitle = document.getElementById("fTitle");
+  const fKind = document.getElementById("fKind");
+  const fVisibility = document.getElementById("fVisibility");
+  const fTheme = document.getElementById("fTheme");
+  const fSpec = document.getElementById("fSpec");
+  const openSavedLink = document.getElementById("openSavedLink");
+  const previewFrame = document.getElementById("previewFrame");
+
+  function esc(s) {
+    return String(s ?? "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+  }
+
+  function loadTemplate(tplKey) {
+    const t = TEMPLATES[tplKey];
+    if (!t) return;
+    fSlug.value = t.slug;
+    fTitle.value = t.title;
+    fKind.value = t.kind;
+    fVisibility.value = t.visibility;
+    fTheme.value = t.theme;
+    fSpec.value = JSON.stringify({ summary: t.summary, width: t.width || (t.kind === "doc" ? "column" : "wide"), blocks: t.blocks }, null, 2);
+  }
+
+  function renderList() {
+    const q = (document.getElementById("searchInput").value || "").trim().toLowerCase();
+    const kf = document.getElementById("kindFilter").value;
+    const filtered = allPages.filter((p) => {
+      if (kf && p.kind !== kf) return false;
+      if (q && !p.title.toLowerCase().includes(q) && !p.slug.toLowerCase().includes(q)) return false;
+      return true;
+    });
+    if (!filtered.length) {
+      grid.innerHTML = '<div class="card meta">No pages match yet. Click <strong>+ New Page</strong> above to publish a live dashboard or doc.</div>';
+      return;
+    }
+    grid.innerHTML = filtered.map((p) => {
+      const shareHref = `/p/${encodeURIComponent(p.slug)}${p.shareUrl && p.shareUrl.includes("?k=") ? p.shareUrl.slice(p.shareUrl.indexOf("?k=")) : ""}`;
+      return `<article class="page-card">
+        <div>
+          <span class="pill">${esc(p.kind)}</span>
+          <span class="pill ${p.visibility === "private" ? "priv" : "pub"}">${p.visibility === "private" ? "Token link" : "Public"}</span>
+          <h3 class="page-title">${esc(p.title)}</h3>
+          <div class="meta"><code>/p/${esc(p.slug)}</code> · v${esc(p.version)} · by ${esc(p.authorBot || "assistant")}</div>
+        </div>
+        <div class="actions">
+          <a class="btn primary" href="${esc(shareHref)}" target="_blank" rel="noopener">Open &amp; PDF</a>
+          <button type="button" data-copy="${esc(p.shareUrl || shareHref)}">Copy link</button>
+          <button type="button" data-edit="${esc(p.slug)}">Edit</button>
+          <button type="button" class="danger" data-del="${esc(p.slug)}">Delete</button>
+        </div>
+      </article>`;
+    }).join("");
+  }
+
+  async function refreshList() {
+    const r = await fetch("/pages/api/list", { credentials: "same-origin" });
+    loadingNote.hidden = true;
+    if (r.status === 401) {
+      sessionNote.hidden = false;
+      app.hidden = true;
+      return;
+    }
+    sessionNote.hidden = true;
+    app.hidden = false;
+    const data = await r.json();
+    allPages = Array.isArray(data.pages) ? data.pages : [];
+    renderList();
+  }
+
+  document.getElementById("themeBtn").addEventListener("click", () => {
+    document.documentElement.dataset.theme = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+  });
+  document.getElementById("newBtn").addEventListener("click", () => {
+    editorCard.hidden = false;
+    document.getElementById("editorHeading").textContent = "Create Live Page";
+    loadTemplate("ops");
+    openSavedLink.hidden = true;
+  });
+  document.getElementById("closeEditorBtn").addEventListener("click", () => { editorCard.hidden = true; });
+  document.querySelectorAll("[data-tpl]").forEach((b) => b.addEventListener("click", () => loadTemplate(b.dataset.tpl)));
+  document.getElementById("searchInput").addEventListener("input", renderList);
+  document.getElementById("kindFilter").addEventListener("change", renderList);
+
+  document.getElementById("saveBtn").addEventListener("click", async () => {
+    statusMsg.textContent = "Publishing…";
+    statusMsg.className = "meta";
+    let parsedSpec;
+    try {
+      parsedSpec = JSON.parse(fSpec.value || "{}");
+    } catch (e) {
+      statusMsg.textContent = "Invalid JSON spec: " + e.message;
+      statusMsg.className = "status-err";
+      return;
+    }
+    const payload = {
+      slug: fSlug.value.trim().toLowerCase(),
+      title: fTitle.value.trim(),
+      kind: fKind.value,
+      visibility: fVisibility.value,
+      theme: fTheme.value,
+      spec: parsedSpec,
+    };
+    const r = await fetch("/pages/api/save", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      credentials: "same-origin",
+      body: JSON.stringify(payload),
+    });
+    const out = await r.json();
+    if (!r.ok) {
+      statusMsg.textContent = "Error: " + (out.error || r.status);
+      statusMsg.className = "status-err";
+      return;
+    }
+    statusMsg.textContent = "Published v" + out.page.version + ": " + out.page.shareUrl;
+    statusMsg.className = "status-ok";
+    openSavedLink.href = out.page.shareUrl;
+    openSavedLink.hidden = false;
+    previewFrame.src = out.page.shareUrl;
+    await refreshList();
+  });
+
+  grid.addEventListener("click", async (ev) => {
+    const copyUrl = ev.target?.dataset?.copy;
+    if (copyUrl) {
+      try { await navigator.clipboard.writeText(copyUrl); statusMsg.textContent = "Copied share link."; } catch {}
+      return;
+    }
+    const editSlug = ev.target?.dataset?.edit;
+    if (editSlug) {
+      const r = await fetch("/pages/api/get?slug=" + encodeURIComponent(editSlug), { credentials: "same-origin" });
+      if (!r.ok) return;
+      const { page } = await r.json();
+      editorCard.hidden = false;
+      document.getElementById("editorHeading").textContent = "Edit: " + page.slug;
+      fSlug.value = page.slug;
+      fTitle.value = page.title;
+      fKind.value = page.kind;
+      fVisibility.value = page.visibility;
+      fTheme.value = page.theme || "light";
+      fSpec.value = JSON.stringify(page.spec || {}, null, 2);
+      openSavedLink.href = page.shareUrl;
+      openSavedLink.hidden = false;
+      previewFrame.src = page.shareUrl;
+      return;
+    }
+    const delSlug = ev.target?.dataset?.del;
+    if (delSlug) {
+      if (!confirm("Delete page /p/" + delSlug + "?")) return;
+      await fetch("/pages/api/delete", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        credentials: "same-origin",
+        body: JSON.stringify({ slug: delSlug }),
+      });
+      await refreshList();
+    }
+  });
+
+  refreshList().catch(() => {
+    loadingNote.textContent = "Failed to load pages.";
+  });
+})();
+</script>
+</body>
+</html>

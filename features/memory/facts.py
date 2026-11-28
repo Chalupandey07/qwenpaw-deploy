@@ -875,6 +875,26 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--query", required=True)
     p.add_argument("--limit", type=int, default=3)
 
+    p = sub.add_parser("search-all",
+                       help="millisecond search across facts + compressed compact store")
+    p.add_argument("--query", required=True)
+    p.add_argument("--limit", type=int, default=8)
+    p.add_argument("--budget", type=int, default=900)
+
+    p = sub.add_parser("pack",
+                       help="compress verbose/superseded rows and VACUUM db")
+    p.add_argument("--min-chars", type=int, default=240)
+
+    p = sub.add_parser("scan-useless",
+                       help="identify genuinely useless memory rows (dry-run)")
+    p.add_argument("--stale-days", type=int, default=14)
+
+    p = sub.add_parser("clean-useless",
+                       help="clean ONLY confirmed useless rows (requires --apply)")
+    p.add_argument("--apply", action="store_true")
+    p.add_argument("--categories", default="")
+    p.add_argument("--stale-days", type=int, default=14)
+
     sub.add_parser("check", help="schema + counts + latest handoff")
 
     args = ap.parse_args(argv)
@@ -916,6 +936,24 @@ def main(argv: list[str] | None = None) -> int:
         elif args.cmd == "search-history":
             print(json.dumps(universal_search(
                 conn, args.history, args.query, limit=args.limit), indent=2))
+        elif args.cmd == "search-all":
+            import compact as _compact
+            print(json.dumps(_compact.fast_search_all(
+                conn, args.query, limit=args.limit, budget_tokens=args.budget), indent=2))
+        elif args.cmd == "pack":
+            import compact as _compact
+            print(json.dumps(_compact.compact_facts_into_archive(
+                conn, min_chars=args.min_chars, vacuum=True), indent=2))
+        elif args.cmd == "scan-useless":
+            import cleaner as _cleaner
+            print(json.dumps(_cleaner.inspect_useless(
+                conn, stale_days=args.stale_days), indent=2))
+        elif args.cmd == "clean-useless":
+            import cleaner as _cleaner
+            cats = [x.strip() for x in args.categories.split(",") if x.strip()] or None
+            print(json.dumps(_cleaner.clean_useless(
+                conn, db_path=args.db, apply=args.apply, categories=cats,
+                stale_days=args.stale_days), indent=2))
         elif args.cmd == "check":
             print(json.dumps(check_db(conn), indent=2))
     except FactError as exc:

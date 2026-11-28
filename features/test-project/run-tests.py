@@ -2911,6 +2911,26 @@ def t148():
     return _harness("features/computer/harness-computer-ui-fixes.mjs", 15)
 
 
+def t149():
+    """Tiny-space dict-zlib FTS5 memory compaction + safe useless-memory cleaner (34 checks)."""
+    return _py_script_harness(["features/memory/test_memory_compact_clean.py"], 34)
+
+
+def t150():
+    """Hermes-style closed self-improving learning loop + lifecycle curator + user model (17 checks)."""
+    return _py_script_harness(["features/self-improve/test_learning_loop.py"], 17)
+
+
+def t151():
+    """Website Rakazo Pages (/pages, /p/<slug>, inline SVG charts, sortable tables, PDF print, D1 auth) (22 checks)."""
+    return _harness("features/botpages/harness-website-pages.mjs", 22)
+
+
+def t152():
+    """Rakazo-inspired Chat UI theme package + zero-hidden-options invariant + console installer (32 checks)."""
+    return _harness("features/chat-ui/test_chat_ui.mjs", 32)
+
+
 def t144():
     """Settings white-area fix round 3: the settings-white-area rule only (19 checks).
 
@@ -3568,6 +3588,10 @@ TESTS = [
     ("T146", "sleep/wake v3 direct InstaBox POST /suspend, permanent vs transient backoff, /sleepwake/state block visibility (harness, 70 checks)", "sleepwake", "protocol", t146),
     ("T147", "daily-summary Worker watchdog A1: evaluates 07:00 IST cron_result with ~07:10 IST miss flag, change-only D1 persistence, 0 KV writes, /status & status-page.html display (harness, 15 checks)", "sleepwake", "protocol", t147),
     ("T148", "Computer ui.html Hallmark floor + live preview bytes/timestamp + loading state + short Teach placeholder + non-overlapping Preview footer + Vault loading indicator (harness, 15 checks)", "computer", "protocol", t148),
+    ("T149", "Tiny-space dict-zlib FTS5 memory compaction + safe useless-memory cleaner (34 checks)", "memory", "protocol", t149),
+    ("T150", "Hermes-style closed self-improving learning loop + skill telemetry/curator + user model (17 checks)", "skills", "protocol", t150),
+    ("T151", "Website Rakazo Pages (/pages, /p/<slug>, inline SVG charts, sortable tables, PDF print, D1 auth) (22 checks)", "botpages", "protocol", t151),
+    ("T152", "Rakazo-inspired Chat UI theme package + zero-hidden-options invariant (32 checks)", "rebrand", "protocol", t152),
 ]
 
 SKIP_NOTE = {

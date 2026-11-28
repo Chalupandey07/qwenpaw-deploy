@@ -150,3 +150,17 @@ Verification rule for every task: live check before calling it done (real browse
 - **AWAITING ROHAN'S CALL:** which path (a), (b), or stop the Rust migration here (1 module done). Do NOT decide this for him.
 - First port remains intact + committed (e31ede8, local only, not pushed): `effort_preset.__module__ == 'visual_compression_rs'`, correct presets.
 - Pi moved on to Part 2 TinyFish (rework skill to Monid free endpoints).
+
+## 2026-11-28 — Autonomous unblocked implementations (local commit pending GitHub push token refresh)
+
+Implemented and locally verified (`run-checks.sh`, `check-links.py`, `T149`–`T152`):
+- **Tiny-space fast ALL-memory + useless-memory cleaner (`features/memory/compact.py`, `features/memory/cleaner.py`, `features/memory/facts.py`):** Domain-dictionary zlib level-9 compression + session interning + contentless FTS5 (`compact_fts`) searches across 2,000+ stored memories in `< 50 ms`; cleaner safely identifies noise (`empty_or_whitespace`, `chatter_noise`, `cron_heartbeat_spam`, `tool_chatter_trivial`, `exact_or_near_duplicate`, `stale_superseded_ghost`, `expired_transient`, `malformed_or_corrupt`) while protecting decisions, preferences, lessons, importance-3 facts, and pinned entries, recording `clean_audit` before `VACUUM`. (`T149`, 34/34)
+- **Hermes-style closed self-improving loop (`features/self-improve/`):** `.usage.json` skill telemetry, `active -> stale -> .archive/` curator (`curate_skills`), surgical skill patching (`improve_skill` gated by `features/skills/scan.py`), post-task reflection (`reflect_turn`), and evolving user model (`user_profile` + `USER_MODEL.md`). (`T150`, 17/17; `scan.py --fail-on high` clean)
+- **Website Rakazo Pages (`pages/public/pages/`, `pages/public/_worker.js`, `features/botpages/publish_live_page.py`):** D1 `bot_pages` store (0 KV writes), `/pages` manager UI, shareable `/p/<slug>` live dashboards & docs with inline SVG `line`/`area`/`bar`/`donut` charts, sortable tables, flow diagrams, `/p/<slug>/data.json`, token capability links (`?k=`), and A4 PDF download (`window.print()` + `@media print`). (`T151`, 22/22)
+- **Rakazo Chat UI theme package (`features/chat-ui/`):** Additive stylesheet (`rakazo-chat.css`), offline light/dark preview (`rakazo-chat-preview.html`), and idempotent source installer (`apply_chat_theme.py`) preserving 100% of existing QwenPaw controls (`0` `display:none`/`visibility:hidden` rules). (`T152`, 32/32)
+
+**Pending items (blocked externally / awaiting push & VM access):**
+1. Refresh `Ratulbaba7` GitHub CLI auth (or push `main` from an authorized account) so local commits deploy to Cloudflare Pages (`qwenpawx.pages.dev`).
+2. Apply `features/chat-ui/apply_chat_theme.py` on `qwenpaw-source/` on Muse's VM and rebuild the console image (live console proxy `_worker.js` is prohibited from HTML/CSS injection by `T114`).
+3. Verify `/pages`, `/p/<slug>`, `/computer`, `/vault`, and `/status` in a live browser once deployed.
+4. Machine-side items still awaiting unpaused VM / Rohan decisions (Part 1–4 & T5/T6 items recorded above and in `features/test-project/TESTS.md`).

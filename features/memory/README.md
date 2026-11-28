@@ -418,3 +418,8 @@ container environment.
   work, so that stays Muse's call.
 - **No embeddings.** No embedding model is configured, so the lexical path is
   the only honest one today.
+
+## Tiny-Space Fast Search & Useless-Memory Cleaner (2026-11-28)
+
+- **`features/memory/compact.py`**: Compresses memory bodies with domain-dictionary zlib level 9 (`compact_entries` + session interning table `memory_sessions`) paired with a contentless FTS5 inverted index (`compact_fts`) so full history stays small on disk and `fast_search_all()` searches across live `facts` + compressed `compact_entries` in milliseconds (`T149`, 34/34).
+- **`features/memory/cleaner.py`**: Safely identifies genuinely useless rows (`empty_or_whitespace`, `chatter_noise`, `cron_heartbeat_spam`, `tool_chatter_trivial`, `exact_or_near_duplicate`, `stale_superseded_ghost`, `expired_transient`, `malformed_or_corrupt`) while protecting decisions, preferences, lessons, importance-3 facts, pinned sources, and entity-rich facts. Requires `--apply` to delete + log `clean_audit` + run `VACUUM`.

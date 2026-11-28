@@ -91,3 +91,12 @@ container); the pool manifest lists it with `source: "customized"`.
   (repo + both machine copies, md5-verified, scan still 0 findings)
   now requires keeping `404.html` in the pages directory and checking
   a nonsense URL returns 404.
+
+## Live Website Pages (`/pages` and `/p/<slug>`, 2026-11-28)
+
+Rakazo-inspired live dashboards and docs hosted directly inside the main Cloudflare Pages Worker (`pages/public/pages/router.js`, `pages/public/pages/renderer.js`, `pages/public/pages/ui.html`), backed by D1 table `bot_pages` (zero KV writes):
+
+- **Shareable Links (`/p/<slug>`):** SSR HTML dashboards & docs with interactive inline SVG charts (`line`, `area`, `bar`, `donut`), KPI metrics, sortable tables, flow diagrams, Markdown blocks, light/dark toggle, `/p/<slug>/data.json` feed, and A4 PDF export (`window.print()` + `@media print`).
+- **Auth & Visibility:** Write/management routes (`/pages/api/*`) require either an active console `DESKTOP_SESSION` cookie or constant-time `X-Vault-Broker-Token` / `X-Sync-Token`. `public` pages are directly shareable at `/p/<slug>`; `private` pages mint a capability query token (`?k=...`).
+- **Bot Publisher:** `python3 features/botpages/publish_live_page.py --spec report.json` pushes live updates directly from any agent workspace.
+- **Verification:** `node features/botpages/harness-website-pages.mjs` (`T151`, 22/22).

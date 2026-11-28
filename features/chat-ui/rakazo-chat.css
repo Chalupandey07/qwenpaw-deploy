@@ -1,0 +1,217 @@
+/* rakazo-chat.css — Rakazo-inspired additive theme layer for QwenPaw Console.
+ *
+ * Strictly additive: upgrades palette, typography, markdown hierarchy,
+ * message bubbles, sidebar contrast, and composer framing using tokens from
+ * @rakazo/ui-tokens and @rakazo/chat-ui without removing or hiding ANY button,
+ * dropdown, Thinking selector, Smart Mode toggle, or settings control.
+ */
+
+:root,
+[data-theme="dark"],
+.dark {
+  --rk-bg: #0a0a0a;
+  --rk-dialog: #161616;
+  --rk-fg: #f5f5f5;
+  --rk-card: #232323;
+  --rk-card-fg: #f5f5f5;
+  --rk-chat-user: #3e3e3e;
+  --rk-chat-user-fg: #f5f5f5;
+  --rk-muted: #1b1b1e;
+  --rk-muted-fg: #f5f5f5a8;
+  --rk-faint-fg: #f5f5f58a;
+  --rk-border: #f5f5f51a;
+  --rk-input: #f5f5f538;
+  --rk-ring: #1884fc;
+  --rk-sidebar: #0a0a0a;
+  --rk-sidebar-border: #f5f5f514;
+  --rk-sidebar-accent: #f5f5f514;
+  --rk-link: #4d9bff;
+  --rk-success: #00ba69;
+  --rk-warning: #e28600;
+  --rk-radius: 0.75rem;
+  --rk-font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --rk-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+[data-theme="light"],
+html:not(.dark):not([data-theme="dark"]) {
+  --rk-bg: #ffffff;
+  --rk-dialog: #ffffff;
+  --rk-fg: #1c1c1c;
+  --rk-card: #f2f2f2;
+  --rk-card-fg: #1c1c1c;
+  --rk-chat-user: #1c1c1c;
+  --rk-chat-user-fg: #ffffff;
+  --rk-muted: #f5f5f5;
+  --rk-muted-fg: #1c1c1cad;
+  --rk-faint-fg: #1c1c1c8f;
+  --rk-border: #1c1c1c1f;
+  --rk-input: #1c1c1c3d;
+  --rk-ring: #1e86fc;
+  --rk-sidebar: #f5f5f5;
+  --rk-sidebar-border: #1c1c1c1f;
+  --rk-sidebar-accent: #1c1c1c12;
+  --rk-link: #0b6dd3;
+  --rk-success: #00854a;
+  --rk-warning: #aa6300;
+  --rk-radius: 0.75rem;
+  --rk-font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", Roboto, "Helvetica Neue", sans-serif;
+  --rk-font-mono: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+}
+
+/* Shell & layout surface harmony (preserving every route and sidebar control) */
+body,
+#root,
+.ant-layout {
+  background: var(--rk-bg);
+  color: var(--rk-fg);
+  font-family: var(--rk-font-sans);
+  -webkit-font-smoothing: antialiased;
+}
+
+.ant-layout-sider,
+[class*="sidebar"],
+[class*="Sidebar"] {
+  background: var(--rk-sidebar) !important;
+  border-right: 1px solid var(--rk-sidebar-border) !important;
+}
+
+/* Conversation list items keep all actions intact with softer pill hover */
+[class*="sessionItem"]:hover,
+[class*="chatItem"]:hover,
+.ant-menu-item:hover {
+  background: var(--rk-sidebar-accent) !important;
+  border-radius: calc(var(--rk-radius) - 2px);
+}
+
+/* Editorial reading column inside chat viewport */
+[class*="messageList"],
+[class*="chatMessages"],
+[class*="chatContainer"] {
+  max-width: 840px;
+  margin-left: auto;
+  margin-right: auto;
+  width: 100%;
+  padding-inline: 16px;
+}
+
+/* User message bubble — signature Rakazo pill contrast */
+[data-role="user"],
+[class*="userMessage"],
+[class*="message-user"] {
+  background: var(--rk-chat-user) !important;
+  color: var(--rk-chat-user-fg) !important;
+  border-radius: 1.05rem 1.05rem 0.3rem 1.05rem !important;
+  border: 1px solid var(--rk-border);
+  padding: 0.72rem 1rem !important;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.08);
+}
+
+/* Assistant message card / surface */
+[data-role="assistant"],
+[class*="assistantMessage"],
+[class*="message-assistant"] {
+  background: transparent;
+  color: var(--rk-fg);
+  border-radius: var(--rk-radius);
+  padding: 0.5rem 0.25rem;
+}
+
+/* Composer dock — grounded capsule keeping EVERY toolbar option visible */
+[class*="composer"],
+[class*="chatInput"],
+[class*="senderWrapper"] {
+  background: var(--rk-card) !important;
+  border: 1px solid var(--rk-border) !important;
+  border-radius: 1rem !important;
+  box-shadow: 0 6px 24px rgba(0, 0, 0, 0.12);
+  transition: border-color 140ms ease, box-shadow 140ms ease;
+}
+
+[class*="composer"]:focus-within,
+[class*="chatInput"]:focus-within,
+[class*="senderWrapper"]:focus-within {
+  border-color: var(--rk-ring) !important;
+  box-shadow: 0 0 0 3px color-mix(in srgb, var(--rk-ring) 22%, transparent);
+}
+
+/* Every existing control/toolbar row remains flex-wrapped cleanly, zero hiding */
+[class*="toolbar"],
+[class*="Toolbar"],
+[class*="actionRow"] {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.ant-btn:focus-visible,
+.ant-select-selector:focus-visible,
+button:focus-visible,
+select:focus-visible,
+textarea:focus-visible {
+  outline: 2px solid var(--rk-ring) !important;
+  outline-offset: 2px;
+}
+
+/* Rakazo markdown rhythm (.rk-chat-markdown + Ant/Markdown containers) */
+.rk-chat-markdown,
+[class*="markdown"],
+.markdown-body {
+  min-width: 0;
+  overflow-wrap: anywhere;
+  line-height: 1.58;
+}
+
+.rk-chat-markdown strong,
+.rk-chat-markdown b,
+[class*="markdown"] strong,
+.markdown-body strong {
+  font-weight: 600;
+}
+
+.rk-chat-markdown p,
+.rk-chat-markdown ul,
+.rk-chat-markdown ol,
+.rk-chat-markdown pre,
+.rk-chat-markdown table,
+.rk-chat-markdown blockquote,
+[class*="markdown"] p,
+[class*="markdown"] pre {
+  margin: 0.65em 0;
+}
+
+.rk-chat-markdown code,
+[class*="markdown"] code {
+  border: 1px solid var(--rk-border);
+  border-radius: 0.35em;
+  background: var(--rk-muted);
+  padding: 0.08em 0.32em;
+  font-family: var(--rk-font-mono);
+  font-size: 0.9em;
+}
+
+.rk-chat-markdown pre,
+[class*="markdown"] pre {
+  max-width: 100%;
+  overflow-x: auto;
+  border: 1px solid var(--rk-border);
+  border-radius: 0.75em;
+  background: var(--rk-muted);
+  padding: 0.85em 1em;
+}
+
+.rk-chat-markdown pre code,
+[class*="markdown"] pre code {
+  border: 0;
+  background: transparent;
+  padding: 0;
+}
+
+.rk-chat-markdown a,
+[class*="markdown"] a {
+  color: var(--rk-link);
+  text-decoration: underline;
+  text-decoration-color: color-mix(in srgb, var(--rk-link) 55%, transparent);
+  text-underline-offset: 0.16em;
+}

@@ -24,6 +24,7 @@
 import { handleComputer } from "./computer/router.js";
 import { handleVault } from "./vault/router.js";
 import { handleReset } from "./reset/router.js";
+import { handlePages, handlePublicPage } from "./pages/router.js";
 import { restMachine, sleepMachine, machineState, authenticate } from "./machine-control.js";
 import {
   mintSession, sessionFromRequest, sessionSetCookie, sessionClearCookie, SESSION_TTL_MS,
@@ -505,6 +506,26 @@ export default {
         return await handleReset(request, env, url, ORIGIN);
       } catch (err) {
         return new Response(JSON.stringify({ error: "reset_error", detail: String(err).slice(0, 200) }), {
+          status: 500, headers: { "Content-Type": "application/json" },
+        });
+      }
+    }
+
+    // Pages (Rakazo-style live dashboards & docs with SVG charts + PDF print).
+    if (path === "/pages" || path.startsWith("/pages/")) {
+      try {
+        return await handlePages(request, env, url);
+      } catch (err) {
+        return new Response(JSON.stringify({ error: "pages_error", detail: String(err).slice(0, 200) }), {
+          status: 500, headers: { "Content-Type": "application/json" },
+        });
+      }
+    }
+    if (path === "/p" || path.startsWith("/p/")) {
+      try {
+        return await handlePublicPage(request, env, url);
+      } catch (err) {
+        return new Response(JSON.stringify({ error: "public_page_error", detail: String(err).slice(0, 200) }), {
           status: 500, headers: { "Content-Type": "application/json" },
         });
       }
