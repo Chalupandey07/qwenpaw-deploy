@@ -19,10 +19,31 @@ Design (DeepSeek design review, 2026-11-17):
 
 import base64
 import json
+import os
 import urllib.parse
 
 REDACTED = "[redacted]"
 MIN_FORM_LENGTH = 8
+
+
+def _load_native_redact():
+    root = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    bridge = os.path.join(root, "rust-ports", "qwenpaw-native-rs", "native_bridge.py")
+    if not os.path.exists(bridge):
+        return None
+    try:
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("qwenpaw_native_bridge", bridge)
+        if spec is None or spec.loader is None:
+            return None
+        mod = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(mod)
+        return mod
+    except Exception:
+        return None
+
+
+_NATIVE = _load_native_redact()
 
 
 def _add(out, x):
@@ -98,6 +119,10 @@ def redact(text, forms):
     """Replace every form in `text` with [redacted]."""
     if not isinstance(text, str) or not text or not forms:
         return text
+    if _NATIVE is not None:
+        fast = _NATIVE.redact_forms(text, list(forms))
+        if fast is not None:
+            return fast
     merged = _merge_ranges(text, forms)
     if not merged:
         return text

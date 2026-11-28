@@ -10,3 +10,11 @@ __pycache__/
 # Credential store (kept outside the tree; this rule is belt-and-braces).
 .secrets/
 *.token
+
+# Rust build outputs (compile locally with rust-ports/build-rust.sh).
+rust-ports/**/target/
+*.dll
+*.so
+*.dylib
+*.exe
+*.pdb

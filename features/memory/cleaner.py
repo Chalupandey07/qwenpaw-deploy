@@ -47,6 +47,25 @@ if str(HERE) not in sys.path:
 import compact as _compact  # noqa: E402
 import facts as _facts  # noqa: E402
 
+
+def _load_native_jaccard():
+    bridge = HERE.parent.parent / "rust-ports" / "qwenpaw-native-rs" / "native_bridge.py"
+    if not bridge.is_file():
+        return None
+    try:
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("qwenpaw_native_bridge", str(bridge))
+        if spec and spec.loader:
+            mod = importlib.util.module_from_spec(spec)
+            spec.loader.exec_module(mod)
+            return mod if mod.is_native_active() else None
+    except Exception:
+        return None
+    return None
+
+
+_NATIVE_CLEANER = _load_native_jaccard()
+
 USELESS_CATEGORIES = (
     "empty_or_whitespace",
     "chatter_noise",
@@ -272,7 +291,7 @@ def _near_duplicate_ids(rows: list[dict], similarity: float = 0.90) -> set[tuple
             int(r["id"]),
         ),
     )
-    accepted_tokens: list[tuple[str, set[str]]] = []
+    accepted_tokens: list[tuple[str, set[str], str]] = []
     for r in ranked:
         norm = re.sub(r"\s+", " ", (r["text"] or "").strip().lower())
         h = hashlib.sha256(norm.encode("utf-8")).hexdigest()
@@ -286,9 +305,16 @@ def _near_duplicate_ids(rows: list[dict], similarity: float = 0.90) -> set[tuple
         toks = _token_set(r["text"])
         near_dup = False
         if len(toks) >= 6 and r["importance"] < 3 and r["kind"] not in PROTECTED_KINDS:
-            for prev_kind, pt in accepted_tokens[-80:]:
+            for prev_kind, pt, prev_text in accepted_tokens[-80:]:
                 if prev_kind != r["kind"]:
                     continue
+                if _NATIVE_CLEANER is not None:
+                    score = _NATIVE_CLEANER.jaccard_similarity(r["text"], prev_text)
+                    if score is not None and score >= similarity:
+                        near_dup = True
+                        break
+                    if score is not None:
+                        continue
                 inter = len(toks & pt)
                 union = len(toks | pt)
                 if union and (inter / union) >= similarity:
@@ -299,7 +325,7 @@ def _near_duplicate_ids(rows: list[dict], similarity: float = 0.90) -> set[tuple
         else:
             by_norm[h] = key
             if len(toks) >= 6:
-                accepted_tokens.append((r["kind"], toks))
+                accepted_tokens.append((r["kind"], toks, r["text"]))
     return dup_keys
 
 

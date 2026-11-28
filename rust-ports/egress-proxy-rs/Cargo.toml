@@ -1,0 +1,14 @@
+[package]
+name = "egress-proxy-rs"
+version = "0.1.0"
+edition = "2021"
+description = "Low-RAM pure-Rust HTTP + CONNECT allowlist egress proxy for QwenPaw sandbox (T139)"
+
+[dependencies]
+
+[profile.release]
+opt-level = "z"
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = true

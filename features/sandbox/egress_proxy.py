@@ -297,12 +297,36 @@ def run_proxy(host: str = "0.0.0.0", port: int = 8888,
     server.serve_forever()
 
 
+def _find_native_proxy_bin() -> str | None:
+    """Locate compiled low-RAM `egress-proxy-rs` binary when present."""
+    ext = ".exe" if os.name == "nt" else ""
+    for cand in (
+        os.path.join(REPO_ROOT, "rust-ports", "egress-proxy-rs", "target", "release", f"egress-proxy-rs{ext}"),
+        os.path.join(HERE, f"egress-proxy-rs{ext}"),
+        f"/usr/local/bin/egress-proxy-rs{ext}",
+    ):
+        if os.path.isfile(cand):
+            return cand
+    return None
+
+
 def _main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(description="Sandbox egress proxy (T139)")
     parser.add_argument("--host", default="0.0.0.0")
     parser.add_argument("--port", type=int, default=8888)
     parser.add_argument("--allowlist", default=None)
+    parser.add_argument("--python", action="store_true", help="force pure-Python server")
+    parser.add_argument("--native", action="store_true", help="require Rust binary")
     args = parser.parse_args(argv)
+    use_native = (not args.python) and (args.native or os.environ.get("QWENPAW_NATIVE_PROXY") != "0")
+    native_bin = _find_native_proxy_bin() if use_native else None
+    if native_bin:
+        import subprocess
+        cmd = [native_bin, "--host", args.host, "--port", str(args.port),
+               "--allowlist", args.allowlist or DEFAULT_ALLOWLIST_FILE]
+        return subprocess.call(cmd)
+    if args.native:
+        raise SystemExit("egress-proxy-rs binary not compiled (run rust-ports/build-rust.sh)")
     run_proxy(args.host, args.port, args.allowlist)
     return 0
 

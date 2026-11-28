@@ -2931,6 +2931,11 @@ def t152():
     return _harness("features/chat-ui/test_chat_ui.mjs", 32)
 
 
+def t153():
+    """Native Rust low-RAM egress proxy daemon + C-ABI hot-path kernel (`egress-proxy-rs` + `qwenpaw-native-rs`, 27 checks)."""
+    return _py_script_harness(["rust-ports/test_rust_ports.py"], 27)
+
+
 def t144():
     """Settings white-area fix round 3: the settings-white-area rule only (19 checks).
 
@@ -3592,6 +3597,7 @@ TESTS = [
     ("T150", "Hermes-style closed self-improving learning loop + skill telemetry/curator + user model (17 checks)", "skills", "protocol", t150),
     ("T151", "Website Rakazo Pages (/pages, /p/<slug>, inline SVG charts, sortable tables, PDF print, D1 auth) (22 checks)", "botpages", "protocol", t151),
     ("T152", "Rakazo-inspired Chat UI theme package + zero-hidden-options invariant (32 checks)", "rebrand", "protocol", t152),
+    ("T153", "Native Rust low-RAM egress proxy daemon + C-ABI hot-path kernel (`egress-proxy-rs` + `qwenpaw-native-rs`, 27 checks)", "sandbox", "protocol", t153),
 ]
 
 SKIP_NOTE = {

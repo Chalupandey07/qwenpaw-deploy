@@ -837,6 +837,11 @@ the parent runs them and pastes the outcome into RESULTS.md.
 - Check: `node features/chat-ui/test_chat_ui.mjs` (32 checks). Verifies `features/chat-ui/rakazo-chat.css` (`@rakazo/ui-tokens` light/dark palette + `.rk-chat-markdown` rhythm, 0 `display:none`/`visibility:hidden` rules), interactive preview (`Model`, `Smart Mode`, `Thinking` levels, `Tools`, `Attach`, `Interrupt & send`, `Computer`, `Vault`, `Pages`, `Settings`), and idempotent `apply_chat_theme.py` installer for `qwenpaw-source/`.
 - Expected: 32 passed, 0 failed.
 
+### T153 — Native Rust low-RAM daemon & C-ABI kernels (`egress-proxy-rs` + `qwenpaw-native-rs`)
+- Area: `sandbox` · Method: `protocol`
+- Check: `python3 rust-ports/test_rust_ports.py` (27 checks). Builds/verifies zero-crate Rust `egress-proxy-rs` daemon (live HTTP + `CONNECT` parity vs Python `egress_proxy.py`, measured 4.90 MB vs 23.49 MB RSS) and `qwenpaw_native` `cdylib` (UTF-8 overlapping form redaction parity + ~2.8x speedup in `features/vault/redact.py`, single-pass secret-shape scan, and FNV-1a token Jaccard in `features/memory/cleaner.py`).
+- Expected: 27 passed, 0 failed.
+
 ---
 
 ## Out of scope for this catalogue (do not add tests here without a new decision)

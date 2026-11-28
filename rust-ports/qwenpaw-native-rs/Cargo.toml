@@ -1,0 +1,18 @@
+[package]
+name = "qwenpaw-native"
+version = "0.1.0"
+edition = "2021"
+description = "Zero-dependency Rust C-ABI acceleration kernels for QwenPaw (vault redaction, secret scan, memory Jaccard/noise)"
+
+[lib]
+name = "qwenpaw_native"
+crate-type = ["cdylib"]
+
+[dependencies]
+
+[profile.release]
+opt-level = 3
+lto = "fat"
+codegen-units = 1
+panic = "abort"
+strip = true
