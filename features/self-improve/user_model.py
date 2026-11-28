@@ -23,9 +23,11 @@ import time
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
+DEPS_DIR = HERE / "_deps"
 MEM_DIR = HERE.parent / "memory"
-if str(MEM_DIR) not in sys.path:
-    sys.path.insert(0, str(MEM_DIR))
+for _p in (DEPS_DIR, Path("/app/working/memory-tools"), Path("/data/home/qwenpaw/working/memory-tools"), MEM_DIR):
+    if _p.is_dir() and str(_p) not in sys.path:
+        sys.path.insert(0, str(_p))
 
 import facts as _facts  # noqa: E402
 

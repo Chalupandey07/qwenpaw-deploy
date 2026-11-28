@@ -7,11 +7,12 @@ compatibility_date = "2026-11-14"
 crons = ["*/5 * * * *"]
 
 [vars]
-# Public InstaBox URL of the published QwenPaw port. Replace with YOUR URL:
-#   https://8088-<machine-id-without-m_>.instabox.tech/
-QWENPAW_URL = "https://8088-agq5wqqo2fvypym7rjlpvngc2m.instabox.tech/"
-# Machine id for the optional API-wake fallback. "m_..." form.
-INSTABOX_MACHINE_ID = "m_agq5wqqo2fvypym7rjlpvngc2m"
+# Public InstaBox URL of the published QwenPaw port.
+# TEST MACHINE (ratul@muse.ai) while main machine m_agq5wqqo2fvypym7rjlpvngc2m is in cooldown (2026-11-28).
+# Restore https://8088-agq5wqqo2fvypym7rjlpvngc2m.instabox.tech/ + m_agq5wqqo2fvypym7rjlpvngc2m when main returns.
+QWENPAW_URL = "https://8088-agrceevcdlbbnazwqrurpkjb5e.instabox.tech/"
+# Machine id for the optional API-wake fallback + v3 suspend. "m_..." form.
+INSTABOX_MACHINE_ID = "m_agrceevcdlbbnazwqrurpkjb5e"
 # D1 store flag: "1" = use the qwenpaw-state D1 database when its binding
 # is present; anything else = the KV namespace below (fallback).
 USE_D1 = "1"

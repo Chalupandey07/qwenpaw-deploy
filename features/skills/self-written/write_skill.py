@@ -120,14 +120,15 @@ def _join(parts: tuple[str, ...]) -> str:
 
 
 def _load_scan():
-    spec = importlib.util.spec_from_file_location(
-        "skills_scan", str(HERE.parent / "scan.py"))
-    if spec is None or spec.loader is None:
-        raise ImportError("cannot load scan.py")
-    mod = importlib.util.module_from_spec(spec)
-    sys.modules["skills_scan"] = mod
-    spec.loader.exec_module(mod)
-    return mod
+    for cand in (HERE / "scan.py", HERE.parent / "scan.py", HERE / "_deps" / "scan.py"):
+        if cand.is_file():
+            spec = importlib.util.spec_from_file_location("skills_scan", str(cand))
+            if spec is not None and spec.loader is not None:
+                mod = importlib.util.module_from_spec(spec)
+                sys.modules["skills_scan"] = mod
+                spec.loader.exec_module(mod)
+                return mod
+    raise ImportError("cannot load scan.py")
 
 
 def refusal_reason(transcript: str, draft: str = "") -> str | None:

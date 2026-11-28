@@ -36,9 +36,9 @@ import sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 CF = os.path.join(os.path.expanduser("~"), "workspace", "custom-connectors", "custom.cloudflare", "bin", "cf.py")
-IB = os.path.join(os.path.expanduser("~"), "workspace", "custom-connectors", "custom.instabox", "bin", "ib.py")
+IB = os.path.expanduser(os.environ.get("INSTABOX_CONNECTOR", "~/workspace/custom-connectors/custom.instabox-my-own-mail/bin/ib.py"))
 ACCOUNT_ID = "ca85fe3692c3f378200950999df9a35e"
-MACHINE_ID = "m_agq5wqqo2fvypym7rjlpvngc2m"
+MACHINE_ID = os.environ.get("INSTABOX_MACHINE_ID", "m_agrceevcdlbbnazwqrurpkjb5e")
 PAGES_PROJECTS = ["qwenpawx", "qwenpaw-frontend"]
 BROKER_URL = "http://172.18.0.1:8895"
 

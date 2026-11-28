@@ -215,3 +215,161 @@ textarea:focus-visible {
   text-decoration-color: color-mix(in srgb, var(--rk-link) 55%, transparent);
   text-underline-offset: 0.16em;
 }
+
+/* Prominent grouped Model Selector + nested Thinking bar (§1.2, preserving all options) */
+.rk-model-trigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  min-height: 36px;
+  padding: 5px 11px;
+  border-radius: 10px;
+  background: var(--rk-muted);
+  border: 1px solid var(--rk-border);
+  color: var(--rk-fg);
+  font-size: 13px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.rk-model-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 999px;
+  background: var(--rk-success);
+  flex-shrink: 0;
+}
+
+.rk-model-current-name {
+  font-weight: 600;
+  color: var(--rk-fg);
+}
+
+.rk-model-popover {
+  position: absolute;
+  bottom: calc(100% + 8px);
+  left: 0;
+  z-index: 60;
+  width: min(360px, 92vw);
+  max-height: 420px;
+  overflow-y: auto;
+  background: var(--rk-dialog);
+  color: var(--rk-fg);
+  border: 1px solid var(--rk-border);
+  border-radius: 14px;
+  padding: 12px;
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+}
+
+.rk-thinking-row {
+  padding-bottom: 10px;
+  margin-bottom: 10px;
+  border-bottom: 1px solid var(--rk-border);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.rk-thinking-pills {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.rk-thinking-pill {
+  border: 1px solid var(--rk-border);
+  background: var(--rk-muted);
+  color: var(--rk-muted-fg);
+  border-radius: 7px;
+  padding: 4px 8px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+.rk-thinking-pill.active {
+  background: var(--rk-fg);
+  color: var(--rk-bg);
+  border-color: transparent;
+  font-weight: 600;
+}
+
+.rk-model-group + .rk-model-group {
+  margin-top: 10px;
+}
+
+.rk-model-group-title {
+  font-size: 11px;
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: var(--rk-faint-fg);
+  margin-bottom: 4px;
+}
+
+.rk-model-option {
+  width: 100%;
+  text-align: left;
+  background: transparent;
+  color: var(--rk-fg);
+  border: 1px solid transparent;
+  border-radius: 9px;
+  padding: 8px 9px;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  cursor: pointer;
+}
+
+.rk-model-option:hover,
+.rk-model-option.active {
+  background: var(--rk-sidebar-accent);
+  border-color: var(--rk-border);
+}
+
+.rk-model-option-main {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+}
+
+.rk-model-option-name {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.rk-model-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.rk-model-badge {
+  font-size: 11px;
+  padding: 1px 6px;
+  border-radius: 6px;
+  background: var(--rk-muted);
+  border: 1px solid var(--rk-border);
+  color: var(--rk-muted-fg);
+}
+
+.rk-model-badge.default {
+  color: var(--rk-success);
+  border-color: color-mix(in srgb, var(--rk-success) 40%, transparent);
+}
+
+/* Mobile 390px polish (§1.10): 2-row composer wrap, 44px tap targets, zero sideways scroll */
+@media (max-width: 640px) {
+  html, body {
+    overflow-x: clip;
+  }
+  .ant-btn,
+  [class*="toolbar"] button,
+  .rk-model-trigger {
+    min-height: 44px;
+  }
+  [class*="toolbar"],
+  [class*="actionRow"] {
+    gap: 6px;
+  }
+}

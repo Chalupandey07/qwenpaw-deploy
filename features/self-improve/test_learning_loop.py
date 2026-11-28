@@ -148,6 +148,37 @@ def run_tests() -> None:
         finally:
             conn.close()
 
+        print("7. Standalone bundle installation (simulates /app/working container outside repo)")
+        import install_self_improve  # noqa: E402
+        import subprocess
+        working = root / "isolated_working"
+        inst = install_self_improve.install_to_working(working)
+        standalone_loop = working / "workspaces" / "default" / "skills" / "self-improve" / "learning_loop.py"
+        standalone_hook = working / "workspaces" / "default" / "skills" / "self-improve" / "post_turn_hook.py"
+        check(
+            "install_self_improve copies to BOTH workspaces/default/skills and skill_pool",
+            standalone_loop.is_file() and (working / "skill_pool" / "self-improve" / "learning_loop.py").is_file() and (working / "skill_pool" / "self-improve" / "_deps" / "cleaner.py").is_file(),
+            str(inst),
+        )
+        msg_json = root / "turn.json"
+        msg_json.write_text(json.dumps([
+            {"role": "user", "content": "Always verify Cloudflare Pages live."},
+            {"role": "assistant", "content": "1. Ran deploy checks.\n2. Fixed header bug.\n3. Tested endpoint.\n4. Updated docs."},
+        ]), encoding="utf-8")
+        # Run with cwd=working so repo `features/` is NOT on sys.path!
+        hook_run = subprocess.run(
+            [
+                sys.executable, str(standalone_hook),
+                "--input", str(msg_json),
+                "--skills-root", str(working / "workspaces" / "default" / "skills"),
+                "--memory-db", str(working / "memory.db"),
+                "--user-model-md", str(working / "USER_MODEL.md"),
+            ],
+            cwd=str(working),
+            capture_output=True, text=True, check=False,
+        )
+        check("standalone post_turn_hook runs outside repo with 0 import errors", hook_run.returncode == 0 and '"traits_updated"' in hook_run.stdout, hook_run.stderr or hook_run.stdout)
+
     print(f"\nSummary: {passed} passed, {failed} failed")
     raise SystemExit(0 if failed == 0 else 1)
 

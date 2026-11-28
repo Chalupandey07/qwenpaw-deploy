@@ -824,8 +824,8 @@ the parent runs them and pastes the outcome into RESULTS.md.
 
 ### T150 — Hermes-style closed self-improving learning loop
 - Area: `skills` · Method: `protocol`
-- Check: `python3 features/self-improve/test_learning_loop.py` (17 checks). Verifies post-turn `reflect_turn()` drafting reviewed skills (`write_skill.py`), surgically refining existing skills on error+recovery (`improve_skill` gated through `scan.py` `--fail-on high`), archiving stale unused agent skills to `.archive/` (`curate_skills`), suppressing cron/chatter noise, storing compressed facts, and updating `user_profile` / `USER_MODEL.md`.
-- Expected: 17 passed, 0 failed.
+- Check: `python3 features/self-improve/test_learning_loop.py` (19 checks). Verifies post-turn `reflect_turn()` drafting reviewed skills (`write_skill.py`), surgically refining existing skills on error+recovery (`improve_skill` gated through `scan.py` `--fail-on high`), archiving stale unused agent skills to `.archive/` (`curate_skills`), suppressing cron/chatter noise, storing compressed facts, updating `user_profile` / `USER_MODEL.md`, AND `install_self_improve.py` standalone `_deps/` bundle + `post_turn_hook.py` execution outside the repo.
+- Expected: 19 passed, 0 failed.
 
 ### T151 — Website Rakazo Pages (/pages, /p/<slug>, charts, tables, PDF print)
 - Area: `botpages` · Method: `protocol`
@@ -834,13 +834,18 @@ the parent runs them and pastes the outcome into RESULTS.md.
 
 ### T152 — Rakazo-inspired Chat UI theme package (zero removed options)
 - Area: `rebrand` · Method: `protocol`
-- Check: `node features/chat-ui/test_chat_ui.mjs` (32 checks). Verifies `features/chat-ui/rakazo-chat.css` (`@rakazo/ui-tokens` light/dark palette + `.rk-chat-markdown` rhythm, 0 `display:none`/`visibility:hidden` rules), interactive preview (`Model`, `Smart Mode`, `Thinking` levels, `Tools`, `Attach`, `Interrupt & send`, `Computer`, `Vault`, `Pages`, `Settings`), and idempotent `apply_chat_theme.py` installer for `qwenpaw-source/`.
-- Expected: 32 passed, 0 failed.
+- Check: `node features/chat-ui/test_chat_ui.mjs` (38 checks). Verifies `features/chat-ui/rakazo-chat.css` (`@rakazo/ui-tokens` light/dark palette + `.rk-chat-markdown` rhythm, `.rk-model-trigger`/`.rk-model-popover` grouped model selector, 44px mobile wrap, 0 `display:none`/`visibility:hidden` rules), `ModelSelector.tsx`, interactive preview (`Model`, `Smart Mode`, `Thinking` levels, `Tools`, `Attach`, `Interrupt & send`, `Computer`, `Vault`, `Pages`, `Settings`), and idempotent `apply_chat_theme.py` installer for `console/src/` and `src/`.
+- Expected: 38 passed, 0 failed.
 
 ### T153 — Native Rust low-RAM daemon & C-ABI kernels (`egress-proxy-rs` + `qwenpaw-native-rs`)
 - Area: `sandbox` · Method: `protocol`
 - Check: `python3 rust-ports/test_rust_ports.py` (27 checks). Builds/verifies zero-crate Rust `egress-proxy-rs` daemon (live HTTP + `CONNECT` parity vs Python `egress_proxy.py`, measured 4.90 MB vs 23.49 MB RSS) and `qwenpaw_native` `cdylib` (UTF-8 overlapping form redaction parity + ~2.8x speedup in `features/vault/redact.py`, single-pass secret-shape scan, and FNV-1a token Jaccard in `features/memory/cleaner.py`).
 - Expected: 27 passed, 0 failed.
+
+### T154 — Multi-key per provider rotation + DeepSeek test-machine config setup
+- Area: `model-identity` · Method: `protocol`
+- Check: `python3 features/model-identity/test_key_rotation.py` (10 checks + 7 internal selftests). Verifies `features/model-identity/key_rotation.py` (legacy single-key slot migration, adding/removing slots cleanly, secret masking in `describe_provider_keys`, round-robin cycling across all slots, immediate HTTP 401/429 failover, bad-key quarantine after consecutive 401s, recovery on key re-entry) and `features/model-identity/setup_test_machine_models.py` (`millionseek.json` + `deepseek-v4.1-flash-free` default + `mosicn.json`).
+- Expected: 10 passed, 0 failed.
 
 ---
 

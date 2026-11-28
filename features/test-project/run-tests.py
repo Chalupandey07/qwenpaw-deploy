@@ -2917,8 +2917,8 @@ def t149():
 
 
 def t150():
-    """Hermes-style closed self-improving learning loop + lifecycle curator + user model (17 checks)."""
-    return _py_script_harness(["features/self-improve/test_learning_loop.py"], 17)
+    """Hermes-style closed self-improving learning loop + standalone bundle installer + post-turn hook (19 checks)."""
+    return _py_script_harness(["features/self-improve/test_learning_loop.py"], 19)
 
 
 def t151():
@@ -2927,13 +2927,18 @@ def t151():
 
 
 def t152():
-    """Rakazo-inspired Chat UI theme package + zero-hidden-options invariant + console installer (32 checks)."""
-    return _harness("features/chat-ui/test_chat_ui.mjs", 32)
+    """Rakazo-inspired Chat UI theme package + grouped Model Selector + 44px mobile rules (38 checks)."""
+    return _harness("features/chat-ui/test_chat_ui.mjs", 38)
 
 
 def t153():
     """Native Rust low-RAM egress proxy daemon + C-ABI hot-path kernel (`egress-proxy-rs` + `qwenpaw-native-rs`, 27 checks)."""
     return _py_script_harness(["rust-ports/test_rust_ports.py"], 27)
+
+
+def t154():
+    """Multi-key per provider round-robin + 401/429 failover rotation & test-machine DeepSeek setup (10 checks)."""
+    return _py_script_harness(["features/model-identity/test_key_rotation.py"], 10)
 
 
 def t144():
@@ -3594,10 +3599,11 @@ TESTS = [
     ("T147", "daily-summary Worker watchdog A1: evaluates 07:00 IST cron_result with ~07:10 IST miss flag, change-only D1 persistence, 0 KV writes, /status & status-page.html display (harness, 15 checks)", "sleepwake", "protocol", t147),
     ("T148", "Computer ui.html Hallmark floor + live preview bytes/timestamp + loading state + short Teach placeholder + non-overlapping Preview footer + Vault loading indicator (harness, 15 checks)", "computer", "protocol", t148),
     ("T149", "Tiny-space dict-zlib FTS5 memory compaction + safe useless-memory cleaner (34 checks)", "memory", "protocol", t149),
-    ("T150", "Hermes-style closed self-improving learning loop + skill telemetry/curator + user model (17 checks)", "skills", "protocol", t150),
+    ("T150", "Hermes-style closed self-improving learning loop + standalone bundle installer + post-turn hook (19 checks)", "skills", "protocol", t150),
     ("T151", "Website Rakazo Pages (/pages, /p/<slug>, inline SVG charts, sortable tables, PDF print, D1 auth) (22 checks)", "botpages", "protocol", t151),
-    ("T152", "Rakazo-inspired Chat UI theme package + zero-hidden-options invariant (32 checks)", "rebrand", "protocol", t152),
+    ("T152", "Rakazo-inspired Chat UI theme package + grouped Model Selector + 44px mobile rules (38 checks)", "rebrand", "protocol", t152),
     ("T153", "Native Rust low-RAM egress proxy daemon + C-ABI hot-path kernel (`egress-proxy-rs` + `qwenpaw-native-rs`, 27 checks)", "sandbox", "protocol", t153),
+    ("T154", "Multi-key per provider round-robin + 401/429 failover & test-machine DeepSeek default setup (10 checks)", "model-identity", "protocol", t154),
 ]
 
 SKIP_NOTE = {

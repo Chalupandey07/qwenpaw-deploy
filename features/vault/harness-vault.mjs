@@ -86,7 +86,9 @@ const env = {
   COMPUTER_SESSION_SECRET: SESSION_SECRET,
 };
 
-const ORIGIN = "https://8088-agq5wqqo2fvypym7rjlpvngc2m.instabox.tech";
+const workerSrc = readFileSync(resolve(PUBLIC, "_worker.js"), "utf8");
+const ORIGIN = (workerSrc.match(/const ORIGIN = "([^"]+)"/) || [])[1]
+  || "https://8088-agq5wqqo2fvypym7rjlpvngc2m.instabox.tech";
 const worker = await import("file://" + resolve(PUBLIC, "_worker.js"));
 
 // The upstream stub. Two behaviours:

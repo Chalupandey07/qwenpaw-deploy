@@ -47,23 +47,32 @@ Complete record of all engineering changes shipped on **2026-11-28** across comm
 
 ---
 
-## 2. Latest Local Verification Results
+## 2. Audit Fixes Added in Follow-Up Pass (2026-11-28 Late)
+
+Addressing the live 2026-11-28 ~22:13 IST audit on `qwenpaw-test` (`m_agrceevcdlbbnazwqrurpkjb5e`):
+- **§1.7 Keep-Alive Worker Repointed (`worker/wrangler.toml`):** Switched `QWENPAW_URL` and `INSTABOX_MACHINE_ID` from the locked main machine to `qwenpaw-test` (`https://8088-agrceevcdlbbnazwqrurpkjb5e.instabox.tech/`, `m_agrceevcdlbbnazwqrurpkjb5e`) for live CI deployment (`Deploy Worker + Pages`), with inline restore notes when main returns.
+- **§1.4 Self-Improving Loop Container Fix (`features/self-improve/`):** Fixed relative import crash (`ModuleNotFoundError`) when installed inside QwenPaw skill dirs by resolving dependencies across `_deps/` + `/app/working/memory-tools`, updated `features/skills/self-written/write_skill.py` `_load_scan()`, added `features/self-improve/post_turn_hook.py`, standalone bundler `features/self-improve/install_self_improve.py`, and host container sync helper `scripts/sync-self-improve.py` (`T150` 19/19, `scan.py --fail-on high` 0 findings).
+- **§1.1 DeepSeek Default Setup Helper (`features/model-identity/setup_test_machine_models.py`):** Provisions `millionseek.json` (`100milionseek.top/v1`, `deepseek-v4.1-flash-free`, `compat_effort` thinking control), `mosicn.json` (`nex-n2.6`), and `agent.json` `active_model` without inventing API keys.
+- **§1.3 Multi-Key Per Provider Rotation (`features/model-identity/key_rotation.py`, `T154` 10/10):** Adds encrypted-compatible multi-key slots (`slot_1`, `slot_2`, ...), round-robin usage across all slots, immediate HTTP 401/429 in-request failover, bad-key quarantine after consecutive 401s, masked UI state (`describe_provider_keys`), and single-slot removal.
+- **§1.2 & §1.10 Grouped Model Selector + Mobile Rules (`features/chat-ui/`):** Added `features/chat-ui/ModelSelector.tsx` and `.rk-model-trigger`/`.rk-model-popover` + `44px` mobile wrap rules to `features/chat-ui/rakazo-chat.css`, and updated `features/chat-ui/apply_chat_theme.py` for `console/src/styles/rakazo-chat.css` (`T152` 38/38).
+- **§1.6 Reset Broker Test-Machine Scripts:** Updated `scripts/sync-reset-broker.py` and `scripts/provision-reset-token.py` to default to `m_agrceevcdlbbnazwqrurpkjb5e`, `custom.instabox-my-own-mail`, and `Chalupandey07/qwenpaw-deploy`.
+
+## 3. Latest Local Verification Results
 - `scripts/checks/run-checks.sh`: **ALL 5 CHECKS PASS**.
-- `scripts/check-links.py` (`T79`): **PASS** (140 markdown files, all links & repo paths resolve).
-- `features/test-project/run-tests.py --no-record --only T79,T106,T107,T123,T139,T149,T150,T151,T152,T153`: **10/10 PASS** (`T106` 63/63, `T107` 33/33, `T123` 35/35, `T139` 51/51, `T149` 34/34, `T150` 17/17, `T151` 22/22, `T152` 32/32, `T153` 27/27).
+- `scripts/check-links.py` (`T79`): **PASS** (141 markdown files, all links & repo paths resolve).
+- `features/test-project/run-tests.py --no-record --only T79,T106,T107,T123,T129,T139,T143,T146,T147,T148,T149,T150,T151,T152,T153,T154`: **16/16 PASS**.
 
 ---
 
-## 3. Still Pending Tasks
+## 4. Still Pending Tasks (Requiring Container / Muse VM Shell `ib.py` / `qwenpaw-source/` / Rohan Keys)
 
-### Immediate / Post-Push Verification
-1. **Cloudflare Pages / Worker Deploy Verification:** Confirm GitHub push (`Chalupandey07`) triggers Cloudflare Pages rollout cleanly, deploy updated `worker/src/index.js` if not auto-deployed, and confirm `INSTABOX_MACHINE_ID` on Pages.
-2. **Live Browser End-to-End Verification:** Verify `/pages`, `/p/<slug>` (SVG charts + Save-as-PDF print layout), `/computer`, `/vault`, and `/status` (`Daily summary` watchdog display) in a live browser on `https://qwenpawx.pages.dev`.
-
-### Blocked on Linux VM Unlock (`m_agq5wqqo2fvypym7rjlpvngc2m` / `qwenpaw-source/`)
-3. **Compile Native Rust Artifacts on Linux VM:** Run `bash rust-ports/build-rust.sh` on the VM so `egress-proxy-rs` and `libqwenpaw_native.so` run natively on Linux (Windows builds `.exe`/`.dll` are intentionally gitignored).
-4. **Apply Rakazo Chat UI & Rebuild Console Image:** Because `pages/public/_worker.js` must never inject HTML/CSS (`T114`), apply `python3 features/chat-ui/apply_chat_theme.py --source /path/to/qwenpaw-source --apply` inside the VM source tree and rebuild the container image.
-5. **Continue `src/qwenpaw/` `rust-anything` Ports:** Convert remaining pure files from the 71 candidates in `qwenpaw-source/` once the VM is back (also awaiting Rohan's decision on scope beyond pure leaf modules).
-6. **Remaining VM-Dependent & Credential-Blocked Backlog (`TASKS.md` / `features/test-project/TESTS.md`):**
-   - Image rebuilds / live container checks for `approval-ttl` (`T132` 409 check), `model-identity` (`T134`), `takeover2` (`T145`), and scheduler observability (`T5B.8`).
-   - Remaining console UI polish items inside `qwenpaw-source/` (`T5D.2`–`T5D.6`), `T5B.3`–`T5B.6` live checks, `T5A.3` full 7h guard sleep proof (`INSTABOX_API_KEY`), TinyFish/Monid & Camoufox live re-checks, and Rohan-held secrets/decisions (`TELEGRAM_BOT_TOKEN`, `daily-summary` model switch, `Coarena`, `rust-anything` boundary).
+1. **Container & Host Sync via `ib.py` on `qwenpaw-test` (`m_agrceevcdlbbnazwqrurpkjb5e`):**
+   - **§1.1:** Run `python3 features/model-identity/setup_test_machine_models.py --docker-container qwenpaw --apply`, recreate container, then Rohan enters DeepSeek/Mosicn API keys in Settings > Your Keys.
+   - **§1.4:** Run `python3 scripts/sync-self-improve.py --container qwenpaw` (installs standalone `self-improve` + `_deps` into both `workspaces/default/skills/` and `skill_pool/`) and wire `post_turn_hook.py` into `qwenpaw-source/` post-turn execution.
+   - **§1.5:** Install noVNC/websockify ports 6080–6085 + `terminal-server.py` + `terminal.secret` on `qwenpaw-test`, publish ports via InstaBox API, set `COMPUTER_*` on both Pages projects, and redeploy.
+   - **§1.6:** Run updated `scripts/provision-reset-token.py` + `scripts/sync-reset-broker.py` and redeploy Pages.
+2. **`qwenpaw-source/` Frontend & Provider Rebuild (`source12+` on Muse VM):**
+   - Wire `features/chat-ui/ModelSelector.tsx` + `features/chat-ui/rakazo-chat.css` (§1.2 + §1.10 mobile rules), `features/model-identity/key_rotation.py` UI/backend (§1.3), and remaining `T5D` UI / first-paint hydration fixes (§1.14), then rebuild `console/` (`NODE_OPTIONS=--max-old-space-size=4096 npm run build`).
+   - Run `bash rust-ports/build-rust.sh` on the Linux VM (`egress-proxy-rs` + `libqwenpaw_native.so`), and continue the remaining 68 pure `src/qwenpaw/` `rust-anything` conversions.
+3. **Authenticated Browser E2E + Rohan Items:**
+   - Sign-in required checks on `qwenpawx.pages.dev` (`/chat` with `deepseek-v4.1-flash-free`, live `/pages` publish + Save-as-PDF, `/computer`, Reset Logs Preview, Playwright `390px` phone width check §1.10), update stale `qwenpawx.pages.dev` saved login for `satwik`, set `Decision model` (§1.11), `INSTABOX_API_KEY` on `qwenpaw-keepalive`, and Rohan's pending keys/decisions (`TASKS.md` Part 6).

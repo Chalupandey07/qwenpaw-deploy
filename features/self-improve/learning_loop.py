@@ -37,13 +37,25 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 FEATURES = HERE.parent
+DEPS_DIR = HERE / "_deps"
 MEM_DIR = FEATURES / "memory"
 SKILLS_DIR = FEATURES / "skills"
 SELF_WRITTEN_DIR = SKILLS_DIR / "self-written"
 
-for p in (HERE, MEM_DIR, SKILLS_DIR, SELF_WRITTEN_DIR):
-    if str(p) not in sys.path:
-        sys.path.insert(0, str(p))
+# Support both in-repo layout (features/*) AND standalone container install
+# (e.g. /app/working/workspaces/default/skills/self-improve/_deps + /app/working/memory-tools).
+_SEARCH_PATHS = [
+    HERE,
+    DEPS_DIR,
+    Path("/app/working/memory-tools"),
+    Path("/data/home/qwenpaw/working/memory-tools"),
+    MEM_DIR,
+    SKILLS_DIR,
+    SELF_WRITTEN_DIR,
+]
+for _p in _SEARCH_PATHS:
+    if _p.is_dir() and str(_p) not in sys.path:
+        sys.path.insert(0, str(_p))
 
 import cleaner as _cleaner  # noqa: E402
 import compact as _compact  # noqa: E402

@@ -15,8 +15,9 @@ import subprocess
 import sys
 
 GH = os.path.expanduser("~/workspace/custom-connectors/custom.github/bin/gh.py")
-IB = os.path.expanduser("~/workspace/custom-connectors/custom.instabox/bin/ib.py")
-MACHINE = "m_agq5wqqo2fvypym7rjlpvngc2m"
+IB = os.path.expanduser(os.environ.get("INSTABOX_CONNECTOR", "~/workspace/custom-connectors/custom.instabox-my-own-mail/bin/ib.py"))
+MACHINE = os.environ.get("INSTABOX_MACHINE_ID", "m_agrceevcdlbbnazwqrurpkjb5e")
+GH_REPO = os.environ.get("QWENPAW_GH_REPO", "Chalupandey07/qwenpaw-deploy")
 
 
 def run(cmd):
@@ -28,7 +29,7 @@ def run(cmd):
 
 
 def gh_content(repo_path):
-    r = run(["python3", GH, "get", f"/repos/Ratulbaba7/qwenpaw-deploy/contents/{repo_path}"])
+    r = run(["python3", GH, "get", f"/repos/{GH_REPO}/contents/{repo_path}"])
     d = json.loads(r)
     return base64.b64decode(d["content"].replace("\n", ""))
 
