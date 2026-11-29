@@ -12,7 +12,7 @@ every case against the Rust module and `gate` fails the port if anything drifted
 | [`egress-proxy-rs`](egress-proxy-rs/src/main.rs) | `features/sandbox/egress_proxy.py` | 27 / 27 parity | **4.90 MB vs 23.49 MB RSS (0.21x RAM)** | on (auto when built) |
 | [`qwenpaw-native-rs`](qwenpaw-native-rs/src/lib.rs) | `features/vault/redact.py`, `features/memory/cleaner.py` | UTF-8 + 30 fuzz | **1.96 ms vs 5.51 ms (~2.8x)** | on (auto when built) |
 
-Build both zero-crate native Rust artifacts locally on Linux, macOS, or Windows with `bash rust-ports/build-rust.sh` and verify via `python3 rust-ports/test_rust_ports.py`. Camoufox browser configuration remains completely untouched.
+Build both zero-crate native Rust artifacts locally on Linux, macOS, or Windows with `bash rust-ports/build-rust.sh` and verify via `python3 rust-ports/test_rust_ports.py`. Aicontrol browser configuration remains completely untouched.
 
 Each directory holds the enabled Python source and the whole crate (port, cases,
 report), so the port can be rebuilt and re-verified without the source tree.
