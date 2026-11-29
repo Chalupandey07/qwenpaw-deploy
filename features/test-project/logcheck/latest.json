@@ -5,7 +5,7 @@
   "machine_pull_ok": true,
   "services": [
     {
-      "unit": "camoufox-bridge.service",
+      "unit": "aicontrol-bridge.service",
       "state": "active"
     },
     {
@@ -214,9 +214,9 @@
     },
     {
       "id": "bridge",
-      "label": "Camoufox bridge log",
+      "label": "Aicontrol bridge log",
       "kind": "journal",
-      "path": "journalctl -u camoufox-bridge.service",
+      "path": "journalctl -u aicontrol-bridge.service",
       "status": "ok",
       "lines": 207,
       "errors": 9,
@@ -230,7 +230,7 @@
           "first_seen": "2026-11-14T21:12:59+00:00",
           "last_seen": "2026-11-14T23:42:00+00:00",
           "samples": [
-            "2026-11-14T21:12:59+00:00 instabox-qwenpaw python[43653]: Traceback (most recent call last):\n2026-11-14T21:12:59+00:00 instabox-qwenpaw python[43653]:   File \"/usr/lib/python3.13/socketserver.py\", line 697, in process_request_thread\n2026-11-14T21:12:59+00:00 instabox-qwenpaw python[43653]:     self.finish_request(request, client_address)\n2026-11-14T21:12:59+00:00 instabox-qwenpaw python[43653]:     ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^\n2026-11-14T21:12:59+00:00 instabox-qwenpaw python[43653]:   File \"/usr/lib/python3.13/socketserver.py\", line 362, in finish_request\n2026-11-14T21:12:59+00:00 instabox-qwenpaw python[43653]:     self.RequestHandlerClass(request, client_address, self)\n2026-11-14T21:12:59+00:00 instabox-qwenpaw python[43653]:     ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n2026-11-14T21:12:59+00:00 instabox-qwenpaw python[43653]:   File \"/usr/lib/python3.13/socketserver.py\", line 766, in __init__\n2026-11-14T21:12:59+00:00 instabox-qwenpaw python[43653]:     self.handle()\n2026-11-14T21:12:59+00:00 instabox-qwenpaw python[43653]:     ~~~~~~~~~~~^^\n2026-11-14T21:12:59+00:00 instabox-qwenpaw python[43653]:   File \"/usr/lib/python3.13/http/server.py\", line 436, in handle\n2026-11-14T21:12:59+00:00 instabox-qwenpaw python[43653]:     self.handle_one_request()\n2026-11-14T21:12:59+00:00 instabox-qwenpaw python[43653]:     ~~~~~~~~~~~~~~~~~~~~~~~^^\n2026-11-14T21:12:59+00:00 instabox-qwenpaw python[43653]:   File \"/usr/lib/python3.13/http/server.py\", line 424, in handle_one_request\n2026-11-14T21:12:59+00:00 instabox-qwenpaw python[43653]:     method()\n2026-11-14T21:12:59+00:00 instabox-qwenpaw python[43653]:     ~~~~~~^^\n2026-11-14T21:12:59+00:00 instabox-qwenpaw python[43653]:   File \"/data/home/camoufox/bridge/bridge.py\", line 319, in do_GET\n2026-11-14T21:12:59+00:00 instabox-qwenpaw python[43653]:     self._route(\"GET\")\n2026-11-14T21:12:59+00:00 instabox-qwenpaw python[43653]:     ~~~~~~~~~~~^^^^^^^\n2026-11-14T21:12:59+00:00 instabox-qwenpaw p",
+            "2026-11-14T21:12:59+00:00 instabox-qwenpaw python[43653]: Traceback (most recent call last):\n2026-11-14T21:12:59+00:00 instabox-qwenpaw python[43653]:   File \"/usr/lib/python3.13/socketserver.py\", line 697, in process_request_thread\n2026-11-14T21:12:59+00:00 instabox-qwenpaw python[43653]:     self.finish_request(request, client_address)\n2026-11-14T21:12:59+00:00 instabox-qwenpaw python[43653]:     ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^\n2026-11-14T21:12:59+00:00 instabox-qwenpaw python[43653]:   File \"/usr/lib/python3.13/socketserver.py\", line 362, in finish_request\n2026-11-14T21:12:59+00:00 instabox-qwenpaw python[43653]:     self.RequestHandlerClass(request, client_address, self)\n2026-11-14T21:12:59+00:00 instabox-qwenpaw python[43653]:     ~~~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^\n2026-11-14T21:12:59+00:00 instabox-qwenpaw python[43653]:   File \"/usr/lib/python3.13/socketserver.py\", line 766, in __init__\n2026-11-14T21:12:59+00:00 instabox-qwenpaw python[43653]:     self.handle()\n2026-11-14T21:12:59+00:00 instabox-qwenpaw python[43653]:     ~~~~~~~~~~~^^\n2026-11-14T21:12:59+00:00 instabox-qwenpaw python[43653]:   File \"/usr/lib/python3.13/http/server.py\", line 436, in handle\n2026-11-14T21:12:59+00:00 instabox-qwenpaw python[43653]:     self.handle_one_request()\n2026-11-14T21:12:59+00:00 instabox-qwenpaw python[43653]:     ~~~~~~~~~~~~~~~~~~~~~~~^^\n2026-11-14T21:12:59+00:00 instabox-qwenpaw python[43653]:   File \"/usr/lib/python3.13/http/server.py\", line 424, in handle_one_request\n2026-11-14T21:12:59+00:00 instabox-qwenpaw python[43653]:     method()\n2026-11-14T21:12:59+00:00 instabox-qwenpaw python[43653]:     ~~~~~~^^\n2026-11-14T21:12:59+00:00 instabox-qwenpaw python[43653]:   File \"/data/home/aicontrol/bridge/bridge.py\", line 319, in do_GET\n2026-11-14T21:12:59+00:00 instabox-qwenpaw python[43653]:     self._route(\"GET\")\n2026-11-14T21:12:59+00:00 instabox-qwenpaw python[43653]:     ~~~~~~~~~~~^^^^^^^\n2026-11-14T21:12:59+00:00 instabox-qwenpaw p",
             "2026-11-14T23:23:04+00:00 instabox-qwenpaw python[71824]: Error: write EPIPE",
             "2026-11-14T23:42:00+00:00 instabox-qwenpaw python[105292]: Error: write EPIPE"
           ],
