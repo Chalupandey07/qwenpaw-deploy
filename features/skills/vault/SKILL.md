@@ -132,7 +132,7 @@ curl -s -X POST http://172.18.0.1:8896/run \
 ## Answering "do you have access to my account?"
 
 Do NOT answer from `/app/working.secret/` — that directory holds
-QwenPaw's own auth data, the Camoufox bridge token, and QwenPaw's LLM
+QwenPaw's own auth data, the Aicontrol bridge token, and QwenPaw's LLM
 provider keys. A GitHub/Cloudflare key is NOT supposed to be there; its
 absence there proves nothing.
 
