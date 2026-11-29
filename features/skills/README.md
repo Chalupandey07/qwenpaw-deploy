@@ -77,7 +77,7 @@ Three classes, by decreasing certainty:
 ## Usage
 
 ```bash
-python3 features/skills/scan.py features/camoufox/skills
+python3 features/skills/scan.py features/aicontrol/skills
 python3 features/skills/scan.py path/to/skill_pool --json
 python3 features/skills/scan.py . --fail-on high      # CI gate
 python3 features/skills/scan.py --selftest            # 79 checks
@@ -87,7 +87,7 @@ Exit `0` clean (or below `--fail-on`), `1` findings at/above the threshold,
 `2` usage error.
 
 It scans **every** file in a skill directory, not only `SKILL.md` — the
-Camoufox skill's `curl` calls live in the manifest, but a payload in `run.sh`
+Aicontrol skill's `curl` calls live in the manifest, but a payload in `run.sh`
 is equally reachable.
 
 ## Frontmatter — the skill package schema (gap #10)
@@ -279,7 +279,7 @@ It raises the floor. It does not replace reading the thing.
 Scanning the two skills in this repo:
 
 ```
-camoufox-browser  [medium]  1 file(s), 7 finding(s)
+aicontrol-browser  [medium]  1 file(s), 7 finding(s)
   MEDIUM   network-call  SKILL.md:70
            curl -fsSL -H "$H" -H 'Content-Type: application/json' \
            why: network access from a skill deserves a second look
