@@ -37,8 +37,8 @@ Complete record of all engineering changes shipped on **2026-11-28** across comm
 - **`features/chat-ui/rakazo-chat.css`**, **`features/chat-ui/rakazo-chat-preview.html`**, **`features/chat-ui/apply_chat_theme.py`**, **`features/chat-ui/test_chat_ui.mjs`**:
   - Implements Rakazo dark/light color tokens, message bubble framing, composer focus ring, and `.rk-chat-markdown` spacing (`font-weight: 600` semibold) while enforcing **zero removed/hidden options** (`0` `display:none`/`visibility:hidden` rules; all console buttons/selectors preserved).
 
-### F. Low-RAM Pure-Rust Conversions & Camoufox Check (`a299c2b`, `T153` — 27/27)
-- **Camoufox Browser Preserved:** Verified configured cleanly (`features/computer/CAMOUFOX-INSTALL.md`), kept 100% untouched.
+### F. Low-RAM Pure-Rust Conversions & Aicontrol Check (`a299c2b`, `T153` — 27/27)
+- **Aicontrol Browser Preserved:** Verified configured cleanly (`features/computer/AICONTROL-INSTALL.md`), kept 100% untouched.
 - **`rust-ports/egress-proxy-rs/src/main.rs`** & **`features/sandbox/egress_proxy.py`**:
   - Zero-dependency Rust HTTP + `CONNECT` egress proxy (`315 KB` binary) used automatically when compiled, cutting measured OS RAM from **23.49 MB RSS (Python) down to 4.90 MB RSS (Rust)** (**79% less RAM**, 100% live HTTP & allowlist parity).
 - **`rust-ports/qwenpaw-native-rs/src/lib.rs`** & **`rust-ports/qwenpaw-native-rs/native_bridge.py`**:
