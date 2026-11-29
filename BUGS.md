@@ -51,7 +51,7 @@ fix batches were applied and live-tested. Listed so nobody re-litigates them.
 Also already fixed and live-verified (from `features/desktop/README.md` (removed 2026-11-15 → features/computer/README.md)), no
 action needed: pill-never-clears, terminal-never-opens, Team→Private 502,
 Private 303 cookie contamination, `__status` false "asleep", wake timeout,
-`DriverCard` YAML parse, missing `CAMOUFOX_BRIDGE_TOKEN`, Chromium 10×10
+`DriverCard` YAML parse, missing `AICONTROL_BRIDGE_TOKEN`, Chromium 10×10
 window, phantom container Xvfb, screenshot bare desktop, approval `ask`→`allow`.
 
 ---
@@ -395,7 +395,7 @@ fail and is named in `degraded`. T88 asserts the healthy case reports
 
 ### B-16 · P3 · Bridge: token accepted via query string, compared non-constant-time, and `/eval` is RCE
 
-**File:** `features/camoufox/bridge/bridge.py` (removed 2026-11-15 → features/computer/README.md) — auth (~L316–330),
+**File:** `features/aicontrol/bridge/bridge.py` (removed 2026-11-15 → features/computer/README.md) — auth (~L316–330),
 `/eval` (~L227), `/watch` (~L287).
 
 Three issues, one file:
@@ -407,7 +407,7 @@ Three issues, one file:
    arbitrary JS.
 3. `POST /eval` runs arbitrary JavaScript in the page context. That is the
    feature, but it means the token is equivalent to code execution inside the
-   Camoufox profile — which holds logged-in X cookies.
+   Aicontrol profile — which holds logged-in X cookies.
 
 **Fix.** `hmac.compare_digest`; header-only (drop `?token=`; for `/watch` use a
 short-lived signed path segment); bind the bridge to `127.0.0.1` +
@@ -415,7 +415,7 @@ short-lived signed path segment); bind the bridge to `127.0.0.1` +
 
 **Status 2026-11-16: the FILE is gone and is NOT being reinstated — the three
 rules are design constraints on its replacement, and asserted.**
-`features/camoufox/` (including `bridge.py`) was deleted in the 8,399-line
+`features/aicontrol/` (including `bridge.py`) was deleted in the 8,399-line
 removal. The rebuilt computer does not need a page-eval bridge: it proxies
 noVNC and never executes caller-supplied JavaScript.
 
@@ -576,7 +576,7 @@ connected, is dropped on connect, and cannot take pointer events.
 
 ### B-27 · P3 · The skill scanner's usage example pointed at a deleted path — FIXED
 
-`features/camoufox/skills` no longer exists; the docstring example now points at
+`features/aicontrol/skills` no longer exists; the docstring example now points at
 `features/computer`.
 
 ---
