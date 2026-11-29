@@ -54,7 +54,7 @@ blocked, not passed.
 | 22 | English-only / no-China check | Live grep | **PASS.** CJK re-grep over `workspaces/default/*.md`: zero matches. Language/timezone keys in config are nested (top-level `language`/`timezone` read null; the English fix set them under the agent/workspace config — not re-derived here). SIP TTS/STT remain Google/Deepgram per config. |
 | 23 | Astra stream stalls | Log evidence | **OPEN (known, unchanged).** Log shows 2 unhandled `StreamIdleTimeoutError` events: 01:52:43 IST at the old 30s timeout, 02:13:06 IST at the new 120s timeout (post-fix). No stalls after 02:13:06; last log activity 02:22:04 IST is the mosicn success. Astra chat via `astra.py` produced no response within 100s on two attempts in this run — consistent with the known slowness. Current default (mosicn) works; Astra stays flaky. |
 | 24 | Sandbox-unavailable warning | Log evidence | **OPEN (known, environmental).** `ResourceGovernor: sandbox not available — Cannot read /sys/kernel/security/lsm. SANDBOX_FALLBACK will escalate to ASK` at container start 18:40:02. Docker-on-InstaBox limitation, not a code defect; no fix in this run. |
-| 25 | X.com via console browser | — | **NOT RE-TESTED (out of scope for this agent).** Sibling agent owns browser/Camoufox work. Known: x.com returns HTTP error to the headless browser (log 02:21:16 IST). |
+| 25 | X.com via console browser | — | **NOT RE-TESTED (out of scope for this agent).** Sibling agent owns browser/Aicontrol work. Known: x.com returns HTTP error to the headless browser (log 02:21:16 IST). |
 
 ## 3. New bugs found and fixed
 
