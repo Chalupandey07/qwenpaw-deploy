@@ -1,6 +1,6 @@
 """Test the agent-side needs-you path from INSIDE the QwenPaw container.
 Run as: docker exec qwenpaw python3 /app/working/testneedsyou.py
-Uses $CAMOUFOX_BRIDGE_TOKEN exactly as the DriverCard instructs the agent to.
+Uses $AICONTROL_BRIDGE_TOKEN exactly as the DriverCard instructs the agent to.
 Never prints the token (only its length). The empty-text call proves auth
 passed (400 empty_text) WITHOUT creating a real needs-you banner.
 """
@@ -9,7 +9,7 @@ import os
 import urllib.error
 import urllib.request
 
-TOKEN = os.environ.get("CAMOUFOX_BRIDGE_TOKEN", "")
+TOKEN = os.environ.get("AICONTROL_BRIDGE_TOKEN", "")
 print("token_len:", len(TOKEN))
 URL = "http://172.18.0.1:8899/needs-you"
 
