@@ -25,7 +25,7 @@
 
 # Research Brief — QwenPaw on InstaBox Free
 **Scope:** memory/self-learning · decision models · computer-use · sandboxes · evals · cost/observability · durable routines · guardrails
-**Method:** every repo below verified with `gh api /repos/<owner>/<name>` (existence, stars, `pushed_at`, SPDX license) plus its actual README. Nothing named here is guessed. Star counts on this mirror run higher than github.com normally shows, so ranking below weighs *fit* over stars. Repo baseline: 212 files, `features/{memory,infra/evals,board,routines,desktop,camoufox,skill-library}` all already exist.
+**Method:** every repo below verified with `gh api /repos/<owner>/<name>` (existence, stars, `pushed_at`, SPDX license) plus its actual README. Nothing named here is guessed. Star counts on this mirror run higher than github.com normally shows, so ranking below weighs *fit* over stars. Repo baseline: 212 files, `features/{memory,infra/evals,board,routines,desktop,aicontrol,skill-library}` all already exist.
 
 ---
 
@@ -114,7 +114,7 @@ Two API details that matter for you:
 
 ## 3. Computer-use / desktop agents
 
-**Critical baseline:** you already have a full stack: `features/desktop/` (Xvfb `:1`, Xfce, Chromium, VNC, takeover/handback via InstaBox API), `features/camoufox/` (anti-detect Firefox bridge with `/goto`, `/snapshot`, `/screenshot`), and a live `computer-use` MCP DriverCard at `http://172.18.0.1:8898/sse` with a `default_effect: deny` policy. **This area is solved.** Only add something if it beats the hand-rolled bridge.
+**Critical baseline:** you already have a full stack: `features/desktop/` (Xvfb `:1`, Xfce, Chromium, VNC, takeover/handback via InstaBox API), `features/aicontrol/` (anti-detect Firefox bridge with `/goto`, `/snapshot`, `/screenshot`), and a live `computer-use` MCP DriverCard at `http://172.18.0.1:8898/sse` with a `default_effect: deny` policy. **This area is solved.** Only add something if it beats the hand-rolled bridge.
 
 | Repo | ⭐ | Last commit | License | Lang | Verdict |
 |---|---|---|---|---|---|
@@ -125,7 +125,7 @@ Two API details that matter for you:
 
 **browser-use** — README: *"The open-source browser agent. Give it a task and the model does it in a real browser by writing Python: one persistent REPL, the browser-harness helpers and raw Chrome DevTools Protocol (CDP)."* Critically for your constraints, the FAQ answers the cost question directly: *"The Python library is free and MIT-licensed… You can also use `Browser('chromium')` with a local model, e.g. Ollama through `ChatOpenAI(model, base_url='http://localhost:11434/v1')`"* — i.e. **any OpenAI-compatible `base_url` works**, so it runs against nex-n2.6. `Browser('chromium')` also *"Headless when there is no display (Docker, CI)"*, which is your container exactly.
 
-**Integration sketch:** `features/browseruse/` with a thin `task.py` that exposes `POST /task {"url","goal"}` the same shape as the Camoufox bridge, so the existing SKILL.md can call either. Use it for **deterministic, repeatable site tasks** (form fills, scrapes); keep Camoufox for anti-detect/session work where its fingerprint spoofing matters. Don't retire the bridge.
+**Integration sketch:** `features/browseruse/` with a thin `task.py` that exposes `POST /task {"url","goal"}` the same shape as the Aicontrol bridge, so the existing SKILL.md can call either. Use it for **deterministic, repeatable site tasks** (form fills, scrapes); keep Aicontrol for anti-detect/session work where its fingerprint spoofing matters. Don't retire the bridge.
 
 **simular-ai/Agent-S** — *"Give it a task in plain English. It looks at the screen and completes the task by clicking, typing, and scrolling… It runs on macOS, Windows, and Linux."* Works, but needs pyautogui + a display and is screenshot-loop expensive (every step = one vision call). On a 4 vCPU box with metered tokens that's the worst cost profile of the three. **Only if** you need cross-app desktop actions the MCP can't express.
 
