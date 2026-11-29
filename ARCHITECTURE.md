@@ -34,7 +34,7 @@ at:
 │  • computer-use MCP over SSE (8898/8897)  │
 │  • lease-watcher (mirrors lease → control │
 │    file the MCP proxy honors)             │
-│  • Camoufox bridge (8899)                 │
+│  • Aicontrol bridge (8899)                 │
 └──────────────────────────────────────────┘
 ```
 
