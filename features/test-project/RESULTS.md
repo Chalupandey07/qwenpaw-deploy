@@ -53,9 +53,9 @@ then 2 more FAILs found by the log-check tooling. All 3 fixed live, re-verified.
 | Config state | PASS (record) | heartbeat enabled False every 6h; active_agent default; decision_model null; fallback_models []; jobs empty |
 | Fail-closed auth | PASS | routines /trigger 401, groupchat POST/GET 401, keepalive /wake 401, board /api/tickets 401 |
 | Bridge | PASS | health {"ok":true,"browser_alive":true} |
-| F26 Camoufox about:blank | FAIL -> FIXED | bridge /goto x.com/0xsatwik -> 200; :99 screen 45,175 colors after |
+| F26 Aicontrol about:blank | FAIL -> FIXED | bridge /goto x.com/0xsatwik -> 200; :99 screen 45,175 colors after |
 | F27 DriverCards failed YAML parse | FAIL -> FIXED | description rewritten as block scalar (live + repo); watcher refreshed 07:08:54/56 IST; zero new DriverCardError |
-| F28 needs-you had no token in container | FAIL -> FIXED | CAMOUFOX_BRIDGE_TOKEN added to .env, container recreated (healthy); token_len 43; no-token 401, env-token+empty-text 400 empty_text; drivers reconnected 07:10:23/24 |
+| F28 needs-you had no token in container | FAIL -> FIXED | AICONTROL_BRIDGE_TOKEN added to .env, container recreated (healthy); token_len 43; no-token 401, env-token+empty-text 400 empty_text; drivers reconnected 07:10:23/24 |
 
 Browser tests (T50-T57) and needs-token tests (T58-T61) were NOT run in Round 1;
 they need the parent's real browser / user-held secrets. Per-test rows begin at
