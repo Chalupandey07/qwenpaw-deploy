@@ -12,8 +12,8 @@ Log sources (every path verified live on machine
 m_agq5wqqo2fvypym7rjlpvngc2m, 2026-11-15 ~01:30 UTC):
   - /data/home/qwenpaw/working/qwenpaw.log      (QwenPaw app log file)
   - docker logs qwenpaw                         (container stdout/stderr)
-  - journalctl -u camoufox-bridge.service       (bridge; NOTE: there is NO
-                                                 /data/home/camoufox/logs/
+  - journalctl -u aicontrol-bridge.service       (bridge; NOTE: there is NO
+                                                 /data/home/aicontrol/logs/
                                                  directory — the bridge logs
                                                  only to journald)
   - journalctl -u mcp-computer-use.service      (computer-use MCP, :1)
@@ -81,10 +81,10 @@ MACHINE_SOURCES = [
     },
     {
         "id": "bridge",
-        "label": "Camoufox bridge log",
+        "label": "Aicontrol bridge log",
         "kind": "journal",
-        "path": "journalctl -u camoufox-bridge.service",
-        "cmd": ("journalctl -u camoufox-bridge.service --no-pager "
+        "path": "journalctl -u aicontrol-bridge.service",
+        "cmd": ("journalctl -u aicontrol-bridge.service --no-pager "
                 "-n {n} --output=short-iso 2>/dev/null"),
     },
     {
@@ -131,7 +131,7 @@ MACHINE_SOURCES = [
 
 # Units whose active/inactive state is checked (same exec call).
 SERVICE_UNITS = [
-    "camoufox-bridge.service",
+    "aicontrol-bridge.service",
     "mcp-computer-use.service",
     "mcp-computer-use-qa.service",
     "desktop-lease-watcher.service",
