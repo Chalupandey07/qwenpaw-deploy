@@ -573,7 +573,7 @@ def t08():
                 "desktop-novnc-qa desktop-vnc-qa mcp-computer-use "
                 "mcp-computer-use-qa desktop-terminal desktop-terminal-ws "
                 "desktop-lease-watcher desktop-window-watch desktop-chromium "
-                "camoufox-bridge")
+                "aicontrol-bridge")
     ok, out, info = ib_stdout(f"systemctl is-active {services}", 60)
     if not ok:
         return "FAIL", info
@@ -755,7 +755,7 @@ def t17():
 def _bridge_cmd(endpoint, data_json):
     # Token is read from the machine file INSIDE the shell and never printed.
     # Only the curl JSON response is captured.
-    return ("T=$(grep '^BRIDGE_TOKEN=' /data/home/camoufox/.env | cut -d= -f2-); "
+    return ("T=$(grep '^BRIDGE_TOKEN=' /data/home/aicontrol/.env | cut -d= -f2-); "
             f"curl -s --max-time 60 -H \"Authorization: Bearer $T\" "
             f"-H 'Content-Type: application/json' -d '{data_json}' "
             f"http://127.0.0.1:8899{endpoint}")
@@ -3474,7 +3474,7 @@ TESTS = [
     ("T16", "preview pipeline (watcher 120s floor + fresh PNGs + endpoints)", "desktop", "protocol", t16),
     ("T17", "mss 1920x1080 matches host scrot", "screenshot", "protocol", t17),
     ("T18", "bridge /health ok", "bridge", "protocol", t18),
-    ("T19", "Camoufox /goto x.com/0xsatwik", "bridge", "protocol", t19),
+    ("T19", "Aicontrol /goto x.com/0xsatwik", "bridge", "protocol", t19),
     ("T20", "bridge /desktop-open opens URL on :1", "bridge", "protocol", t20),
     ("T21", "routines / + /api/status 200, QwenPaw up", "routines", "protocol", t21),
     ("T22", "routines cron schedules via API", "routines", "protocol", t22),
