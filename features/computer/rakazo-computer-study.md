@@ -284,7 +284,7 @@ Our system today: QwenPaw console on InstaBox Free behind
 websockify 6080/6081); embedded `/desktop` (noVNC via a Pages worker
 gate + 12 h HMAC cookie, token = `DESKTOP_ORIGIN_TOKEN` Worker secret);
 dashboard stream link (InstaBox `desktop/stream`, 24 h token);
-Camoufox bridge (`POST /desktop-open`); QwenPaw→desktop computer-use
+Aicontrol bridge (`POST /desktop-open`); QwenPaw→desktop computer-use
 MCP (`mcp-proxy`, DriverCard `computer-use.yaml`, `open-computer-use`
 1.1.4). `/desktop` renders and stays rendered (verified live).
 
@@ -300,7 +300,7 @@ MCP (`mcp-proxy`, DriverCard `computer-use.yaml`, `open-computer-use`
 | G8 | **No teach-by-showing.** No input recording, no draft-skill editor. | Nothing. (Skill pool exists; no recorder.) | `computer.input` recording (pointer/key/clipboard/scroll + `sensitive` flag) → draft skill editor → Save/Test/Add to routine. |
 | G9 | **No per-bot computers / Team vs Private.** | One shared desktop for the single default agent. | Per-bot computers; Team (shared files/browser identity, one driver at a time) vs Private (isolated home + browser identity). |
 | G10 | **No maintenance actions in the UI.** | Stop/Recover/Reset exist only as InstaBox API actions via `ib.py`; no UI. | `…` menu: Stop / Recover / Reset / Update (with confirm dialogs for reset/recover). |
-| G11 | **No terminal in the computer view.** | No terminal tab. (The Camoufox bridge has no terminal UI either.) | `terminalUrl` — separate terminal session, control-holder only. |
+| G11 | **No terminal in the computer view.** | No terminal tab. (The Aicontrol bridge has no terminal UI either.) | `terminalUrl` — separate terminal session, control-holder only. |
 | G12 | **No screen preview in chat.** | Agent screenshots exist as chat attachments only when asked. | `computer.preview` — live screenshot thumbnail inside the needs-you card, refetched on focus. |
 | G13 | **Heavier desktop stack.** | XFCE at 1920x1080 on `:1`. Works, but heavier than Rakazo's. | fluxbox at 1280x800, toolbar hidden — lighter, and matches Rakazo's own image. (Not a functional gap; a weight choice.) |
 | G14 | **No screen generation / fencing.** Old screen URLs stay valid until the 12 h cookie expires. | Cookie only. | `botGeneration`/`computerGeneration` in the capability scope; replacing a screen invalidates old URLs. |
