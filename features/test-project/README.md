@@ -1,7 +1,7 @@
 # QwenPaw test project (README.md)
 
 A bigger test suite that exercises every QwenPaw feature built in
-Phase 0 — console, desktop (Team :1 + Private :2), bridge + Camoufox,
+Phase 0 — console, desktop (Team :1 + Private :2), bridge + Aicontrol,
 computer-use MCP, routines, group chat, ticket board, bot pages, skills,
 mailbox, heartbeat, approvals, fleet, evals, import/export, teach,
 needs-you, terminal, maintenance, keep-alive + Pages proxy.
@@ -101,7 +101,7 @@ itself errors — the call is verified since Round 2, see below).
   T19/T20 read the bridge token from the machine file inside the shell
   command and record only the JSON response. T49 deletes its KV lease
   in a `finally`.
-- The state-changing protocol tests are T19 (Camoufox navigates to
+- The state-changing protocol tests are T19 (Aicontrol navigates to
   x.com/0xsatwik), T20 (bridge opens a tab on :1), T41/T42 (scratch
   export/import, cleaned up), and T49 (qa lease held ~1–2 min, then
   deleted). Everything else is read-only.
@@ -126,7 +126,7 @@ they affect.
    the QA *card* may not load in QwenPaw. T36 parses both live cards
    and greps the log — Round 1 will confirm whether the live file
    still fails.
-3. **Bridge /health showed Camoufox on `about:blank`.** T19
+3. **Bridge /health showed Aicontrol on `about:blank`.** T19
    (re-)navigates to x.com/0xsatwik as its own setup; the test
    asserts the end state.
 4. **T49's Cloudflare KV write is VERIFIED (Round 2, 2026-11-15).**
