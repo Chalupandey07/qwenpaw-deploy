@@ -5,7 +5,7 @@ secrets provisioned, both Pages deployed, broker installed on the machine
 at 172.18.0.1:8896, /health ready:true, /vault UI verified live in a real
 browser with a canary item). Harnesses green: T106 55/55, T107 14/14, full
 machine-free suite green. Live fixes during deploy: (1) broker port
-8899 -> 8896 (8899 is the Camoufox bridge); (2) broker sends its own
+8899 -> 8896 (8899 is the Aicontrol bridge); (2) broker sends its own
 User-Agent `QwenPaw-Vault-Broker/1.0` — Cloudflare blocks Python-urllib's
 default UA with 1010, which made /vault/export fail inside the broker and
 every broker /request return 502 upstream_error. Remaining live checks:
@@ -251,7 +251,7 @@ container and has NO browser session cookie, so it cannot call the
 session-gated Worker `/vault/list` or `/vault/request` — both answer 401,
 and a 401 there proves nothing about whether a key exists. That is
 exactly what happened on 2026-11-18: the agent checked
-`/app/working.secret/` (QwenPaw's own auth data, the Camoufox bridge
+`/app/working.secret/` (QwenPaw's own auth data, the Aicontrol bridge
 token, LLM provider keys — a GitHub key is NOT supposed to be there) and
 concluded it had no GitHub access, because the vault skill was never
 installed on the machine and the agent did not know the vault existed.
