@@ -13,7 +13,7 @@ machine is written, restarted, or changed):
 |---|---|
 | QwenPaw app log | `/data/home/qwenpaw/working/qwenpaw.log` |
 | Container log | `docker logs qwenpaw` |
-| Camoufox bridge log | `journalctl -u camoufox-bridge.service` — there is **no** `/data/home/camoufox/logs/` directory; the bridge logs only to journald |
+| Aicontrol bridge log | `journalctl -u aicontrol-bridge.service` — there is **no** `/data/home/aicontrol/logs/` directory; the bridge logs only to journald |
 | Computer-use MCP log (:1) | `journalctl -u mcp-computer-use.service` |
 | Computer-use MCP log (:2 / QA) | `journalctl -u mcp-computer-use-qa.service` |
 | Desktop lease watcher log | `journalctl -u desktop-lease-watcher.service` |
