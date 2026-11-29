@@ -27,7 +27,7 @@ WHY TCP ON THE DOCKER BRIDGE (not a Unix socket, not 0.0.0.0)
   CAN reach the host via the Docker bridge gateway (172.18.0.1) — that is
   how it reaches the MCP proxy on 172.18.0.1:8898. So the broker binds
   to the bridge gateway (configurable via VAULT_BROKER_BIND, default
-  172.18.0.1) on port 8896 (below the MCP proxy range 8897-8898; 8899 is the Camoufox bridge), and requires the
+  172.18.0.1) on port 8896 (below the MCP proxy range 8897-8898; 8899 is the Aicontrol bridge), and requires the
   X-Vault-Broker-Token header on every call. It never binds 0.0.0.0: the
   InstaBox firewall blocks direct public access, but binding the bridge
   IP is the precise scope — only the container's network can reach it.
