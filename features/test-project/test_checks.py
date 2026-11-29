@@ -44,11 +44,11 @@ def run_check(name: str, root: Path, *args) -> tuple[int, str]:
 
 
 def main() -> int:
-    # --- All four checks pass on the real repo -------------------------
+    # --- All five checks pass on the real repo ------------------------
     rc, out = run(["bash", str(CHECKS / "run-checks.sh"), str(REPO)])
     check("run-checks.sh passes on the real repo", rc == 0, out.strip().splitlines()[-1] if out.strip() else "")
-    check("run-checks.sh reports all four PASS",
-          out.count("PASS check-") == 4, f"PASS count {out.count('PASS check-')}")
+    check("run-checks.sh reports all five PASS",
+          out.count("PASS check-") == 5, f"PASS count {out.count('PASS check-')}")
 
     # --- check-no-china-endpoints: fails on an endpoint, passes on a bare name
     # The violating URLs are built from parts at runtime so this test file
