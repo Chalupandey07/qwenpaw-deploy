@@ -23,12 +23,25 @@ actually ran. Do not trust the earlier version.
   Node v22.20.0, node_modules 456 entries (`npm install --ignore-scripts`
   exit 0; plain `npm install` fails — a transitive `openclaw` preinstall
   requires Node >=24.16.0 <25 || >=26.1.0).
-- Engine binary (verified live, running since Nov 16):
-  `/data/home/aicontrol/cache/aicontrol/browsers/official/158.0.1-beta.41-3f2eb1d0/aicontrol-bin`.
+- Engine binary (Phase A external release bundle, pinned **152.0.4 / beta.30**):
+  `/data/home/aicontrol/browser/aicontrol-bin` (extracted from release asset
+  `aicontrol-152.0.4-beta.30-lin.x86_64.tar.gz` in `browser-v152.0.4-beta.30`,
+  SHA256 `6fb9b9c81e01a90dd92bb3e657ad7949d728cac9339ac365ccff29dc743c3e2a`).
 
 ## 1. Install the server
 
 ```bash
+# 1a. Install the external browser bundle (152.0.4 / beta.30 — the renamed build never downloads)
+mkdir -p /data/home/aicontrol/browser
+cd /tmp
+curl -fSLO https://github.com/gogibeta/aicontrol-browser/releases/download/browser-v152.0.4-beta.30/aicontrol-152.0.4-beta.30-lin.x86_64.tar.gz
+curl -fSLO https://github.com/gogibeta/aicontrol-browser/releases/download/browser-v152.0.4-beta.30/aicontrol-152.0.4-beta.30-lin.x86_64.tar.gz.sha256
+sha256sum -c aicontrol-152.0.4-beta.30-lin.x86_64.tar.gz.sha256
+# Expected SHA256: 6fb9b9c81e01a90dd92bb3e657ad7949d728cac9339ac365ccff29dc743c3e2a
+tar -xzf aicontrol-152.0.4-beta.30-lin.x86_64.tar.gz -C /data/home/aicontrol/browser
+export AICONTROL_EXECUTABLE=/data/home/aicontrol/browser/aicontrol-bin
+
+# 1b. Install the server (use /data/home, not /tmp — npm ci needs ~670M)
 cd /data/home
 git clone https://github.com/gogibeta/aicontrol-browser.git aicontrol-browser
 cd aicontrol-browser
@@ -59,6 +72,14 @@ Auto-start (verified enabled 2026-11-23): a systemd user service
 (`ExecStart=/usr/local/bin/node server.js`, `Restart=on-failure`,
 `WantedBy=default.target`). Note: Node is at `/usr/local/bin/node`,
 not `/usr/bin/node`.
+
+Before starting qwenpaw (Can Lyu's check), verify this service points at the
+renamed binary: confirm `AICONTROL_EXECUTABLE` in the service's environment is
+`/data/home/aicontrol/browser/aicontrol-bin` (`152.0.4 / beta.30`) and that no
+`ExecStart`, path, or environment in the unit contains the old brand name. If
+the service still points at the old cache path, update it or disable it
+(`systemctl --user disable aicontrol-browser.service`) before starting qwenpaw.
+Record the check output.
 
 ### API (verified live 2026-11-23)
 
@@ -93,7 +114,7 @@ system default web browser:
 Version=1.0
 Name=Aicontrol
 Comment=Stealth web browser (Firefox-based, anti-detect)
-Exec=/data/home/aicontrol/cache/aicontrol/browsers/official/158.0.1-beta.41-3f2eb1d0/aicontrol-bin %u
+Exec=/data/home/aicontrol/browser/aicontrol-bin %u
 Terminal=false
 Type=Application
 Categories=Network;WebBrowser;
@@ -107,14 +128,16 @@ DISPLAY=:1 xdg-settings get default-web-browser   # → aicontrol.desktop
 Verify the window exists:
 
 ```bash
-DISPLAY=:1 /data/home/aicontrol/cache/aicontrol/browsers/official/158.0.1-beta.41-3f2eb1d0/aicontrol-bin https://example.com &
+DISPLAY=:1 /data/home/aicontrol/browser/aicontrol-bin https://example.com &
 DISPLAY=:1 xwininfo -root -tree | grep -i aicontrol
 # → 0xe00003 "Example Domain — Aicontrol": ("Navigator" "aicontrol")  823x428+0+28
 ```
 
 The old Chromium desktop process (PID 104998, Nov 16) is gone, and no
 autostart entry launches it (`/data/home/.config/autostart/` is empty;
-the XFCE panel launcher-1 has no browser entry).
+the XFCE panel launcher-1 has no browser entry). Re-check this before every
+start (see `docs/PRE-START-CHECKLIST.md`): `ls /data/home/.config/autostart/`
+must be empty, and the XFCE panel launcher must have no browser entry.
 
 ### Chromium removal — HELD, NOT done (2026-11-23 ~12:0x IST)
 
@@ -147,7 +170,10 @@ usable; maximising it to fill the screen is still an open polish item.
 
 - **Automation bridge on 8899** (daijro/aicontrol install at
   `/data/home/aicontrol/`, `bridge/bridge.py`, browser PID separate from
-  the GUI launch): `curl http://127.0.0.1:8899/health` → **200**.
+  the GUI launch): `curl http://127.0.0.1:8899/health` → **200**. The bridge's
+  systemd unit target is `features/computer/aicontrol-bridge.service` (draft
+  pending live-machine confirmation of system-vs-user path, `ExecStart`, and
+  `AICONTROL_BRIDGE_TOKEN` source).
 - **noVNC 6080–6085**: all return **200**.
 - **Aicontrol server 9377**: `/health` 200, `ok: true`.
 - **QwenPaw container**: `qwenpaw` (`qwenpaw-agentx:2.3.0-source7`) still Up.
