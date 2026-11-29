@@ -214,7 +214,7 @@ _ENTITY_LEXICON = {
     "mistral": "Mistral", "openrouter": "OpenRouter", "xai": "xAI",
     "gogibeta": "gogibeta", "ratulbaba7": "Ratulbaba7",
     "satwik": "satwik", "qwen": "Qwen", "agentscope": "AgentScope",
-    "camoufox": "Camoufox", "novnc": "noVNC", "systemd": "systemd",
+    "aicontrol": "Aicontrol", "novnc": "noVNC", "systemd": "systemd",
     "sqlite": "SQLite", "fts5": "FTS5", "bm25": "BM25",
     "hugging face": "Hugging Face", "google gemini": "Google Gemini",
     "loop gate": "loop gate", "derived image": "derived image",
