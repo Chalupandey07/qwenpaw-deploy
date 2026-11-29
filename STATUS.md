@@ -34,7 +34,7 @@ Last updated: 2026-11-28 (see also `CHANGES-AND-PENDING-2026-11-28.md` and `TASK
 | Per-computer lease + generation | `_worker.js` | **Yes** |
 | Screen previews (change-only, 120 s floor) | `lease-watcher.py` | **Yes** |
 | computer-use MCP over SSE (both displays) | `mcp-computer-use*.service` | **Yes** — 9 tools each |
-| Camoufox anti-detect bridge | `features/camoufox/` | **Yes** — X.com loads |
+| Aicontrol anti-detect bridge | `features/aicontrol/` | **Yes** — X.com loads |
 | Window re-map service | `desktop-window-watch.py` | **Yes** |
 | 17 desktop services | systemd units | **Yes** — all active |
 
@@ -67,7 +67,7 @@ Last updated: 2026-11-28 (see also `CHANGES-AND-PENDING-2026-11-28.md` and `TASK
 
 ### Skills installed in QwenPaw
 
-`camoufox-browser`, `build-page`, `github`, `delegate`, `mailbox` (+ 14 more)
+`aicontrol-browser`, `build-page`, `github`, `delegate`, `mailbox` (+ 14 more)
 = 19 enabled.
 
 ---
