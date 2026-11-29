@@ -7,7 +7,7 @@ browser (needs-browser / needs-token tests). Record each round in
 `RESULTS.md`.
 
 **Scope:** everything built in Phase 0 (console, desktop Team :1 +
-Private :2, bridge + Camoufox, computer-use MCP, routines, group chat,
+Private :2, bridge + Aicontrol, computer-use MCP, routines, group chat,
 ticket board, bot pages, skills, mailbox, heartbeat, approvals, fleet,
 evals, import/export, teach, needs-you, terminal, maintenance,
 keep-alive + Pages proxy). **JEV and Drex are NOT implemented yet —
@@ -107,8 +107,8 @@ lease 1, browser-only extras 4 (folded into the 8 browser tests above).
 
 ### T08 — all 17 desktop/MCP/bridge/terminal services active (on-machine)
 - Area: `desktop` · Method: `protocol`
-- Check (via `ib.py exec`): `systemctl is-active desktop-xvfb-qa desktop-dbus-qa desktop-wm-qa desktop-vnc-view desktop-novnc-view desktop-vnc-qa-view desktop-novnc-qa-view desktop-novnc-qa desktop-vnc-qa mcp-computer-use mcp-computer-use-qa desktop-terminal desktop-terminal-ws desktop-lease-watcher desktop-window-watch desktop-chromium camoufox-bridge`
-- Expected: 17 lines, every one `active`. (Service files in `features/desktop/`; `camoufox-bridge` unit is the bridge service.)
+- Check (via `ib.py exec`): `systemctl is-active desktop-xvfb-qa desktop-dbus-qa desktop-wm-qa desktop-vnc-view desktop-novnc-view desktop-vnc-qa-view desktop-novnc-qa-view desktop-novnc-qa desktop-vnc-qa mcp-computer-use mcp-computer-use-qa desktop-terminal desktop-terminal-ws desktop-lease-watcher desktop-window-watch desktop-chromium aicontrol-bridge`
+- Expected: 17 lines, every one `active`. (Service files in `features/desktop/`; `aicontrol-bridge` unit is the bridge service.)
 - Evidence: the full 17-line output. (Verified live 2026-11-15: 17/17 active.)
 
 ### T09 — terminal WebSocket 101 + frame echo on 6083 (on-machine)
@@ -197,25 +197,25 @@ lease 1, browser-only extras 4 (folded into the 8 browser tests above).
 
 ## (c) Agent screenshot — see T17 above (single test for this area)
 
-## (d) Bridge /desktop-open + Camoufox
+## (d) Bridge /desktop-open + Aicontrol
 
 ### T18 — bridge healthy
 - Area: `bridge` · Method: `protocol`
 - Check (via `ib.py exec`): `curl -s --max-time 5 http://127.0.0.1:8899/health`
-- Expected: HTTP 200, JSON `{"ok":true,"browser_alive":true,...}`. (Binds `127.0.0.1:8899` + `172.18.0.1:8899`; every endpoint except `GET /health` needs `Authorization: Bearer $CAMOUFOX_BRIDGE_TOKEN`; never publish this port.)
+- Expected: HTTP 200, JSON `{"ok":true,"browser_alive":true,...}`. (Binds `127.0.0.1:8899` + `172.18.0.1:8899`; every endpoint except `GET /health` needs `Authorization: Bearer $AICONTROL_BRIDGE_TOKEN`; never publish this port.)
 - Evidence: full JSON. (Verified live: `{"ok": true, "browser_alive": true, "title": "", "url": "about:blank"}` — see T19 note.)
 
-### T19 — Camoufox on x.com/0xsatwik (navigates the browser — state-changing test)
+### T19 — Aicontrol on x.com/0xsatwik (navigates the browser — state-changing test)
 - Area: `bridge` · Method: `protocol`
-- Check (via `ib.py exec` — token is read from the machine file INSIDE the shell and never printed, exactly the pattern in `features/camoufox/README.md` (removed 2026-11-15 → features/computer/README.md)): `T=$(grep '^BRIDGE_TOKEN=' /data/home/camoufox/.env | cut -d= -f2-); curl -s --max-time 60 -H "Authorization: Bearer $T" -H 'Content-Type: application/json' -d '{"url":"https://x.com/0xsatwik"}' http://127.0.0.1:8899/goto`
+- Check (via `ib.py exec` — token is read from the machine file INSIDE the shell and never printed, exactly the pattern in `features/aicontrol/README.md` (removed 2026-11-15 → features/computer/README.md)): `T=$(grep '^BRIDGE_TOKEN=' /data/home/aicontrol/.env | cut -d= -f2-); curl -s --max-time 60 -H "Authorization: Bearer $T" -H 'Content-Type: application/json' -d '{"url":"https://x.com/0xsatwik"}' http://127.0.0.1:8899/goto`
 - Expected: HTTP 200, JSON with `url` containing `x.com/0xsatwik` and `title` containing `Satwik` (verified shape 2026-11-15: `https://x.com/0xsatwik` → 200, title `Satwik Samanta (@0xSatwik) / X`). X search still redirects to login — that is expected, not tested here.
 - Evidence: `url` + `title` + HTTP status ONLY — never the token, never the full response if it ever echoed a credential (it does not).
 - Notes: `/health` showed `about:blank` at verification time, so this test (re-)navigates as its own setup. That is intentional: the test asserts the end state, not the prior state.
 
 ### T20 — bridge /desktop-open opens a URL on the :1 desktop
 - Area: `bridge` · Method: `protocol`
-- Check (via `ib.py exec`, same token-from-env pattern as T19): `T=$(grep '^BRIDGE_TOKEN=' /data/home/camoufox/.env | cut -d= -f2-); curl -s --max-time 30 -H "Authorization: Bearer $T" -H 'Content-Type: application/json' -d '{"url":"https://wordsolverx.com"}' http://127.0.0.1:8899/desktop-open`
-- Expected: HTTP 200, JSON `{"ok":true,...}` (bridge `desktop_open` runs `DISPLAY=:1 chromium <url>` — new tab if Chromium is running; the live `bridge.py` is machine-only at `/data/home/camoufox/bridge/bridge.py`, the repo copy predates `desktop_open`).
+- Check (via `ib.py exec`, same token-from-env pattern as T19): `T=$(grep '^BRIDGE_TOKEN=' /data/home/aicontrol/.env | cut -d= -f2-); curl -s --max-time 30 -H "Authorization: Bearer $T" -H 'Content-Type: application/json' -d '{"url":"https://wordsolverx.com"}' http://127.0.0.1:8899/desktop-open`
+- Expected: HTTP 200, JSON `{"ok":true,...}` (bridge `desktop_open` runs `DISPLAY=:1 chromium <url>` — new tab if Chromium is running; the live `bridge.py` is machine-only at `/data/home/aicontrol/bridge/bridge.py`, the repo copy predates `desktop_open`).
 - Evidence: full JSON (no token in it). (Verified shape 2026-11-15: `{"ok":true}` for wordsolverx.com + example.com as a second tab.)
 
 ---
