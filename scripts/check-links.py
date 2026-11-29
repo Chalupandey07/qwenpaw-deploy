@@ -39,7 +39,7 @@ ROOT_FILES_HINT = re.compile(r"^[A-Z][A-Z0-9_-]*\.md$")
 #
 # AUTOCLAW-ARCHIVE-2026-11-15.md is a HISTORICAL CAPTURE: it records the repo
 # as it stood at 15:15 IST that day, including paths that were later removed or
-# moved (features/desktop/, features/camoufox/). Editing it to satisfy a link
+# moved (features/desktop/, features/aicontrol/). Editing it to satisfy a link
 # check would falsify the record, which is the one thing an archive must not
 # do — so the check skips it instead of the archive changing.
 SKIP_FILES = (
