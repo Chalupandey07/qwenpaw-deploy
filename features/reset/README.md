@@ -179,7 +179,7 @@ Chain:
 3. **Forward** to `env.RESET_BROKER_URL` (`http://172.18.0.1:8895`), headers
    `X-Reset-Token: env.RESET_TOKEN`, `X-Request-Id: <uuid>`, `User-Agent:
    qwenpaw-reset/1`. Port 8895: 8896 is the vault broker, 8897/8898 are the MCP
-   proxies, 8899 is the Camoufox bridge.
+   proxies, 8899 is the Aicontrol bridge.
 4. **Broker** (`features/reset/reset-broker.py`, stdlib only) rejects missing/wrong
    token with constant-time compare → 401. It accepts **only** a fixed category
    enum + `confirm`/`ack`/`plan_id` — never client-supplied paths, never a shell.
