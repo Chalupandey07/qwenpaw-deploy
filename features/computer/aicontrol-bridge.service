@@ -1,0 +1,63 @@
+# features/computer/aicontrol-bridge.service
+# ============================================================================
+# DRAFT — DO NOT INSTALL WITHOUT CONFIRMING ON THE LIVE MACHINE FIRST.
+# ----------------------------------------------------------------------------
+# This is Change 1 from the 2026-11-30 repo-changes file. It was held as a
+# draft because the unit details must be verified against the live machine's
+# existing bridge service before the unit is installed or relied on.
+#
+# The file is committed as a DRAFT (not a final unit) because two docs in this
+# repo reference it by path (features/computer/AICONTROL-INSTALL.md and
+# docs/PRE-START-CHECKLIST.md) and the repo's link check (T79, check-links.py)
+# requires every referenced repo path to exist. Committing the draft keeps the
+# docs' references valid and the checks green, while the DRAFT header below
+# makes the unconfirmed status unmistakable.
+#
+# KNOWN FACTS (verified):
+# - The bridge is the minimal Python bridge between the QwenPaw console and
+#   the browser. It lives at /data/home/aicontrol/bridge/bridge.py (renamed
+#   from /data/home/camofox/bridge/bridge.py in the 2026-11-29 deep rename).
+# - It serves port 8899. Health: {"ok": true, "browser_alive": true}.
+# - It uses the token AICONTROL_BRIDGE_TOKEN (renamed from
+#   CAMOUFOX_BRIDGE_TOKEN; the old name is no longer read anywhere).
+# - The unit was renamed from camoufox-bridge.service (deep rename 2026-11-29).
+#
+# TODO — CONFIRM ON THE LIVE MACHINE BEFORE INSTALLING OR USING THIS UNIT:
+# 1. System service OR user service? Confirm whether the live unit is at
+#    /etc/systemd/system/aicontrol-bridge.service (system) or
+#    ~/.config/systemd/user/aicontrol-bridge.service (user). If it is a user
+#    service, move this file there and change [Install] WantedBy to
+#    default.target. The draft below assumes a SYSTEM service.
+# 2. Exact ExecStart. Confirm the exact command the live service uses
+#    (Python path, script path, any arguments, WorkingDirectory). The
+#    ExecStart below is a best-effort draft, NOT a verified command.
+# 3. Token source. Confirm how the bridge reads AICONTROL_BRIDGE_TOKEN
+#    (EnvironmentFile? the container .env? a separate token file?). NEVER
+#    hardcode the token value in this file.
+# 4. Dependencies (After= / Wants=). Confirm whether the bridge must start
+#    after the browser server (aicontrol-browser.service, port 9377) and/or
+#    after the network. The draft below assumes it wants the browser server.
+#
+# Install (ONLY after the TODOs above are confirmed on the machine):
+#   sudo cp aicontrol-bridge.service /etc/systemd/system/aicontrol-bridge.service
+#   sudo systemctl daemon-reload && sudo systemctl enable --now aicontrol-bridge.service
+#   curl http://127.0.0.1:8899/health   # -> {"ok": true, "browser_alive": true}
+# ============================================================================
+[Unit]
+Description=Aicontrol bridge (console <-> browser, port 8899)
+After=network-online.target aicontrol-browser.service
+Requires=network-online.target
+Wants=aicontrol-browser.service
+
+[Service]
+Type=simple
+WorkingDirectory=/data/home/aicontrol/bridge
+ExecStart=/usr/bin/python3 /data/home/aicontrol/bridge/bridge.py
+Restart=on-failure
+RestartSec=5
+# Token: AICONTROL_BRIDGE_TOKEN. Confirm on the machine how the bridge reads
+# it (EnvironmentFile? container .env? separate token file?) and set it that
+# way. NEVER put the token value in this file.
+
+[Install]
+WantedBy=multi-user.target
