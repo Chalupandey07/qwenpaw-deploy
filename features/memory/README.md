@@ -398,11 +398,11 @@ Two more behaviours found by running the binary rather than trusting the note:
 ### Skill install
 
 `features/memory/skills/ripwire/SKILL.md` is the QwenPaw-format skill (same
-frontmatter shape as `camoufox-browser`). It declares `RIPWIRE_BIN` and the
+frontmatter shape as `aicontrol-browser`). It declares `RIPWIRE_BIN` and the
 `ripwire` binary as requirements, and tells the agent to fall back to reading
 files when either is missing — never to silently skip the step.
 
-Install it where QwenPaw reads skills (the same place `camoufox-browser` and
+Install it where QwenPaw reads skills (the same place `aicontrol-browser` and
 `build-page` live), and set `RIPWIRE_BIN=/data/home/ripwire/ripwire` in the
 container environment.
 
