@@ -44,10 +44,10 @@ blocked on (JEV/TypeSafe key, Drex/NACE key, token tests).
 ### 07:42 UTC — Updated instructions (queued)
 Repo verified fully in sync, 195 files hash by hash, 7 files missing/stale
 pushed (Rakazo computer study, 1,206-entry JEV tools list, Code Mode research,
-Camoufox research). Live sites qwenpawx.pages.dev, deployments b16c89b5 and
+Aicontrol research). Live sites qwenpawx.pages.dev, deployments b16c89b5 and
 d16b56f6 built from these exact files. Read HANDOFF-AUTOCLAW.md, PLAN.md, and
 `features/jev/awesome-jev-tools-full-list.md`, `features/research/code-mode.md`,
-`features/desktop/rakazo-computer-study.md`, `camoufox-research-2026-11-15.md`.
+`features/desktop/rakazo-computer-study.md`, `aicontrol-research-2026-11-15.md`.
 Start with unblocked Phase 4 memory (Ripwire first, then FTS5 recall bridge +
 ReMe repair + lessons) and Phase 5 Code Mode pilot plus re-verification; do NOT
 start JEV, Drex, or token tests — list as blocked. QwenPaw v2.3.0, no fork,
@@ -162,7 +162,7 @@ coerce low-confidence allow → ask (a safety gate that fails open on uncertaint
 is not a gate); added `brier()`/`calibrate()` because "calibrated
 probabilities" is the vendor's claim, not something this repo has verified.
 And the skill scanner cannot catch plain-English malice, and the test asserts
-it doesn't claim to — run against the repo's own Camoufox skill it returns
+it doesn't claim to — run against the repo's own Aicontrol skill it returns
 7 MEDIUM findings, all legitimate curl. A scanner that said "clean" on real
 network code would be the one to distrust.
 
@@ -187,7 +187,7 @@ Muse built the computer code and the implementation is the problem, not the
 idea. (1) REMOVE all the computer code — every desktop/computer piece:
 `/desktop` routes and all computer logic in `pages/public/_worker.js` (keep the
 console proxy working), `features/desktop/` (watcher, bridge, driver cards,
-study docs), the computer UI files, the Camoufox bridge pieces, any other
+study docs), the computer UI files, the Aicontrol bridge pieces, any other
 computer-only code. Commit the removal on its own. (2) Read `elie222/rakazo`'s
 computer implementation — the repo is the source of truth, clone and read it —
 and re-add the computer the Rakazo way, same behaviour AND same look: side
@@ -227,7 +227,7 @@ AutoClaw's rebuild, in its own words (process notes + replies):
   storage/capability layer the desktop owned, the console-side panel injection,
   `desktop-chrome.html` (1,216 lines), all of `features/desktop/`
   (lease-watcher, PTY server, 17 systemd units, 3 harnesses), all of
-  `features/camoufox/`. One judgement call worth naming: I kept the tests and
+  `features/aicontrol/`. One judgement call worth naming: I kept the tests and
   marked them NEEDS-REBUILD. Deleting T07–T17/T46–T57/T75 would delete the only
   precise record of what 'smooth' has to mean; leav[ing them marked is honest].
   I also kept `features/storage/` (the board and routines use it) and the
@@ -406,7 +406,7 @@ account (error 10042, possibly billing-gated).
   `brier()`/`calibrate()` because "calibrated probabilities" is the vendor's
   claim, not something this repo has verified.
 - Skill scanner cannot catch plain-English malice, and its test asserts that.
-  Against the repo's own Camoufox skill it returns 7 MEDIUM findings, all
+  Against the repo's own Aicontrol skill it returns 7 MEDIUM findings, all
   legitimate curl. A scanner that said "clean" on real network code would be
   the one to distrust.
 - Every "cheap" upstream tool had a backend violating a constraint, so AutoClaw
@@ -525,7 +525,7 @@ what is left: B-10 → B-5 → B-8 → the P3 hygiene set.
 | B-13 | P2 | pointless KV-staleness sleeps (200/250 ms) on capability path | OPEN |
 | B-14 | P3 | `kvTry()` results discarded | OPEN |
 | B-15 | P3 | `__status` reports generation: 0 when store broken | OPEN |
-| B-16 | P3 | Camoufox bridge token in query string, non-constant-time compare, `/eval` is RCE | OPEN |
+| B-16 | P3 | Aicontrol bridge token in query string, non-constant-time compare, `/eval` is RCE | OPEN |
 | B-17 | P3 | PTY server no frame-size validation on resize | OPEN |
 | B-18 | P3 | Code Mode pilot accepts run token via query string | FIXED |
 | B-19 | P1 | D1 budget counter was read-modify-write | FIXED |
@@ -577,7 +577,7 @@ the harness caught it.
    `calibrate()` exist for that).
 7. **A scanner that says "clean" on real network code is the one to distrust.**
    The skill scanner cannot catch plain-English malice and its test asserts
-   that; against the repo's own Camoufox skill it returns 7 MEDIUM findings,
+   that; against the repo's own Aicontrol skill it returns 7 MEDIUM findings,
    all legitimate curl.
 8. **A parallel schema passes every test written against it and silently loses
    real data.** B-23 was caught only by checking `migrate-kv-to-d1.py` for the
