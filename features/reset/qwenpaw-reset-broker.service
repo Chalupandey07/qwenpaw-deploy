@@ -12,7 +12,7 @@
 #   machine's filesystem. The broker binds to the Docker bridge gateway
 #   (RESET_BIND, default 172.18.0.1) on port 8895, and requires the
 #   X-Reset-Token header. It never binds 0.0.0.0. Port 8895: 8896 is the
-#   vault broker, 8897/8898 are the MCP proxies, 8899 is the Camoufox bridge.
+#   vault broker, 8897/8898 are the MCP proxies, 8899 is the Aicontrol bridge.
 #
 # WHY ROOT, AND WHY IT IS CONTAINED
 #   The workspace files are root-owned; only root (or sudo) can delete them.
