@@ -122,7 +122,7 @@ docs/LESSONS.md      the lessons log — full symptom → cause → fix stories,
 
 Machine paths (on the InstaBox box): `/data/home/qwenpaw/` (`.env`,
 `docker-compose.yml`, `working/`, `working.secret/`), `/data/home/mcp-proxy/`
-(lease-watcher, MCP proxy venv), `/data/home/camoufox/` (bridge + profile),
+(lease-watcher, MCP proxy venv), `/data/home/aicontrol/` (bridge + profile),
 `/data/home/ripwire/` (optional code-map binary).
 
 ## 5. Change protocol
