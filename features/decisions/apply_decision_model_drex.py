@@ -6,7 +6,7 @@ is DRY-RUN by default: it prints exactly what it would change and changes
 nothing. Pass --apply to write.
 
 What it writes, per agent (default + QA):
-    "decision_model": {"provider_id": "nace", "model": "drex-max-v1.1"}
+    "decision_model": {"provider_id": "nace", "model": "drex-max-v2"}
 in working/workspaces/default/agent.json and
    working/workspaces/QwenPaw_QA_Agent_0.2/agent.json.
 It NEVER touches approval_level (another builder owns the SMART patch),
