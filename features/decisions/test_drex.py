@@ -96,7 +96,7 @@ class MockSystemOne(BaseHTTPRequestHandler):
         }
         payload = {"answers": {"priority": {"answer": "urgent",
                                              "probability": 0.93}},
-                   "model": "drex-max-v1.1"}
+                   "model": "drex-max-v2"}
         data = json.dumps(payload).encode("utf-8")
         self.send_response(200)
         self.send_header("Content-Type", "application/json")
@@ -202,9 +202,9 @@ def main() -> int:
                   and v.confidence == 0.93,
                   str(v.answers if v else None))
             last = MockSystemOne.last
-            check("mock: POST /v1/systemone with model drex-max-v1.1",
+            check("mock: POST /v1/systemone with model drex-max-v2",
                   last.get("path") == "/v1/systemone"
-                  and last.get("body", {}).get("model") == "drex-max-v1.1"
+                  and last.get("body", {}).get("model") == "drex-max-v2"
                   and last.get("had_auth") is True,
                   str(last))
 
@@ -217,8 +217,8 @@ def main() -> int:
         check("fragment is valid JSON", False, f"{type(exc).__name__}: {exc}")
     if frag:
         slot = frag.get("agent_json", {}).get("decision_model", {})
-        check("fragment: slot is {provider_id: nace, model: drex-max-v1.1}",
-              slot == {"provider_id": "nace", "model": "drex-max-v1.1"},
+        check("fragment: slot is {provider_id: nace, model: drex-max-v2}",
+              slot == {"provider_id": "nace", "model": "drex-max-v2"},
               str(slot))
         ep = frag.get("endpoint", {})
         blob = json.dumps(frag)
@@ -270,7 +270,7 @@ def main() -> int:
         check("apply dry-run (default): exit 0, files unchanged, fragment named",
               r.returncode == 0
               and json.loads(default_agent.read_text())["decision_model"] is None
-              and "drex-max-v1.1" in r.stdout,
+              and "drex-max-v2" in r.stdout,
               f"exit={r.returncode} out={r.stdout[:300]!r}")
         r = run_script("apply_decision_model_drex.py", [*args, "--apply"])
         check("apply without a key: exit 2, 'blocked on NACE key', files unchanged",
@@ -289,9 +289,9 @@ def main() -> int:
               " backups made, NACE_BASE_URL added to .env",
               r.returncode == 0
               and after_default["decision_model"]
-              == {"provider_id": "nace", "model": "drex-max-v1.1"}
+              == {"provider_id": "nace", "model": "drex-max-v2"}
               and after_qa["decision_model"]
-              == {"provider_id": "nace", "model": "drex-max-v1.1"}
+              == {"provider_id": "nace", "model": "drex-max-v2"}
               and after_default["approval_level"] == "AUTO"
               and after_qa["approval_level"] == "AUTO"
               and len(backups) == 2
