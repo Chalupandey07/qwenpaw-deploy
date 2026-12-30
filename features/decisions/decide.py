@@ -52,7 +52,7 @@ Usage:
 
 Env (never committed):
     TYPESAFE_API_KEY   -> provider "jev"   (default model jev-latest)
-    NACE_API_KEY       -> provider "drex"  (default model drex-max-v1.1)
+    NACE_API_KEY       -> provider "drex"  (default model drex-max-v2)
     DECISION_PROVIDER  -> "jev" | "drex"   (optional; auto-detected from keys)
     NACE_BASE_URL      -> Drex endpoint override (default https://console.nace.ai)
     TYPESAFE_BASE_URL  -> Jev endpoint override (default https://api.typesafe.ai)
@@ -92,7 +92,7 @@ PROVIDERS: dict[str, dict[str, Any]] = {
         "base": "https://console.nace.ai",
         "base_env": "NACE_BASE_URL",
         "key_env": "NACE_API_KEY",
-        "default_model": "drex-max-v1.1",
+        "default_model": "drex-max-v2",
         "input_per_mtok": 0.03,
         "output_per_mtok": 0.0,
         "notes": "NACE. Free tier 120 RPM / 8 in-flight; $5 signup balance.",
