@@ -18,7 +18,7 @@ NACE research warns about three separate ways.
 |---|---|---|
 | Vendor | TypeSafe | NACE |
 | Base | `https://api.typesafe.ai` | `https://console.nace.ai` |
-| Model | `jev-latest` | `drex-max-v1.1` |
+| Model | `jev-latest` | `drex-max-v2` |
 | Input | $0.042/MTok | **$0.03/MTok** |
 | Output | never billed | never billed |
 | Access | early access, key from console.typesafe.ai | key from console.nace.ai; 120 RPM free |
@@ -99,7 +99,7 @@ What is wired, all in this directory:
   the new behaviour is covered by `test_drex.py` (T130).
 - **`decision_model_drex.json` — the slot fragment.** The exact fragment
   the apply script writes into both agents' `agent.json`:
-  `"decision_model": {"provider_id": "nace", "model": "drex-max-v1.1"}`.
+  `"decision_model": {"provider_id": "nace", "model": "drex-max-v2"}`.
   QwenPaw's `ModelSlotConfig` (`config.py:2558`) has **no endpoint field**,
   so the endpoint does not go in `agent.json`: it lives in the environment
   (`NACE_BASE_URL` + `NACE_API_KEY`). No key lives in the fragment.
