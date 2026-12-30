@@ -2275,7 +2275,7 @@ def t130():
     wiring: decide.py reads NACE_BASE_URL (arg > env > default,
     https-or-loopback only), per-provider scoping (a stray NACE_BASE_URL
     can never retarget Jev), decision_model_drex.json fragment
-    {provider_id: nace, model: drex-max-v1.1}, apply script dry-run
+    {provider_id: nace, model: drex-max-v2}, apply script dry-run
     default + key-gated, live-test script fails closed without a key
     (exit 2). Fail-first proven: 8 passed / 12 failed (env override +
     fragment/scripts missing). T84 still 33/33. NOT verified live: no
