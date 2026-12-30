@@ -32,7 +32,7 @@ from pathlib import Path
 
 HERE = Path(__file__).resolve().parent
 DEFAULT_BASE = "https://console.nace.ai"
-MODEL = "drex-max-v1.1"
+MODEL = "drex-max-v2"
 
 
 def load_decide():
